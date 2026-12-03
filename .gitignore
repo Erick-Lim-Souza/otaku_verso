@@ -1,0 +1,19 @@
+# dependências
+/node_modules
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# variáveis de ambiente (senhas e chaves nunca vão para o git)
+.env*
+!.env.example
+
+# logs e sistema
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vercel

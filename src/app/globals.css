@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Paleta "Sorai evoluído" — mesma do protótipo aprovado */
+@theme inline {
+  --color-fundo: #0a0f0c;
+  --color-fundo-escuro: #070b09;
+  --color-painel: #111a15;
+  --color-borda: #1c2a22;
+  --color-borda-forte: #3e5c4c;
+  --color-texto: #e8f2ec;
+  --color-texto-2: #cfddd5;
+  --color-suave: #a9bdb1;
+  --color-apagado: #8ea698;
+  --color-neon: #00ff88;
+  --color-neon-claro: #7dffc0;
+  --color-neon-escuro: #04140c;
+  --color-estrela: #ffd166;
+
+  --font-display: var(--font-bebas), "Bebas Neue", sans-serif;
+  --font-sans: var(--font-nunito), "Nunito Sans", system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
