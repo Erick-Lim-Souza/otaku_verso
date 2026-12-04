@@ -76,6 +76,7 @@ export default function MenuUsuario() {
           {[
             { href: "/perfil", rotulo: "Meu perfil" },
             { href: "/minha-lista", rotulo: "Minha Lista" },
+            { href: "/conquistas", rotulo: "Conquistas" }, // 04/12/2026
             { href: "/configuracoes", rotulo: "Configurações" },
           ].map((l) => (
             <Link

@@ -9,6 +9,10 @@ import { nivelDoXp } from "@/lib/jogador";
 import Avatar from "@/components/conta/Avatar";
 import { XP } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
+import BarraNivel from "@/components/jogador/BarraNivel";
+import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
+import { avaliarConquistas } from "@/lib/conquistas";
+import { perfilEhPublico } from "@/lib/jogador-publico";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false, follow: false } };
 
@@ -57,7 +61,17 @@ export default async function Page(props: PageProps<"/perfil">) {
       }
     : EXEMPLO;
   const n = nivelDoXp(p.xp);
-  const pct = Math.round((n.atual / n.proximo) * 100);
+  // const pct = Math.round((n.atual / n.proximo) * 100); // antes da BarraNivel (04/12/2026)
+  // Conquistas e perfil público (04/12/2026)
+  const conquistas = avaliarConquistas({
+    total: resumo?.total ?? 0,
+    completos: resumo?.completos ?? 0,
+    comNota: resumo?.comNota ?? 0,
+    xp: p.xp,
+    porTipo: resumo?.porTipo ?? { ANIME: 0, MANGA: 0, NOVEL: 0 },
+  });
+  const liberadas = conquistas.filter((c) => c.liberada);
+  const publico = u ? await perfilEhPublico(u.id) : false;
 
   return (
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
@@ -78,24 +92,8 @@ export default async function Page(props: PageProps<"/perfil">) {
               {[p.raca, p.classe].filter(Boolean).join(" · ") || "Sem classe"}
               {p.universo ? ` · Universo: ${p.universo}` : ""}
             </p>
-            <div className="mt-2 max-w-md">
-              <div className="mb-1 flex justify-between text-xs font-bold text-apagado">
-                <span>XP</span>
-                <span>
-                  {n.atual} / {n.proximo}
-                </span>
-              </div>
-              <div
-                className="h-2.5 overflow-hidden rounded-full bg-fundo-escuro"
-                role="progressbar"
-                aria-label="Experiência até o próximo nível"
-                aria-valuenow={n.atual}
-                aria-valuemin={0}
-                aria-valuemax={n.proximo}
-              >
-                <div className="h-full rounded-full bg-neon shadow-[0_0_12px_rgba(0,255,136,0.6)]" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
+            {/* antes: a barra de XP ficava escrita aqui (agora é o componente BarraNivel) */}
+            <BarraNivel xp={p.xp} className="mt-2 max-w-md" />
             <p className="text-xs text-apagado">
               Membro desde {p.desde.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
             </p>
@@ -126,6 +124,40 @@ export default async function Page(props: PageProps<"/perfil">) {
           </Link>
         ))}
       </section>
+
+      {/* Conquistas (04/12/2026): as últimas liberadas e o link para a página inteira */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-borda bg-painel p-6">
+        <div className="min-w-0">
+          <p className="font-display text-3xl tracking-[0.04em]">
+            Conquistas <span className="text-xl text-apagado">{liberadas.length}/{conquistas.length}</span>
+          </p>
+          <p className="mt-1 text-2xl" aria-label={liberadas.length ? `Liberadas: ${liberadas.map((c) => c.nome).join(", ")}` : "Nenhuma liberada ainda"}>
+            {liberadas.length ? liberadas.slice(0, 8).map((c) => c.emblema).join(" ") : <span className="text-sm text-suave">Adicione obras à lista para liberar a primeira.</span>}
+          </p>
+        </div>
+        <Link href="/conquistas" className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon">
+          Ver conquistas →
+        </Link>
+      </section>
+
+      {/* Perfil público (04/12/2026) */}
+      {u && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-borda bg-painel p-6">
+          <div>
+            <p className="font-display text-3xl tracking-[0.04em]">Perfil público</p>
+            <p className="mt-1 text-sm text-suave">
+              {publico ? "Ligado: quem tiver o link vê o seu perfil, nível, conquistas e lista." : "Desligado: só você vê o seu perfil."}
+            </p>
+          </div>
+          {publico ? (
+            <BotaoCopiarLink caminho={`/jogador/${u.id}`} />
+          ) : (
+            <Link href="/configuracoes#perfil-publico" className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon">
+              Ligar em Configurações
+            </Link>
+          )}
+        </section>
+      )}
 
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-borda bg-painel p-6">
         <div>

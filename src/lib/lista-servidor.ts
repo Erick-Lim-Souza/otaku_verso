@@ -29,7 +29,8 @@ export async function notaOtakuverso(mediaId: number): Promise<{ media: number |
 /** Contagens por tipo e por status, mais o XP calculado. */
 export async function resumoDaLista(userId: string) {
   const vazio = { ANIME: 0, MANGA: 0, NOVEL: 0 } as Record<TipoLista, number>;
-  if (!bancoConfigurado) return { porTipo: vazio, porStatus: {} as Record<string, number>, xp: 0, total: 0 };
+  // completos e comNota entram no retorno para as conquistas (04/12/2026)
+  if (!bancoConfigurado) return { porTipo: vazio, porStatus: {} as Record<string, number>, xp: 0, total: 0, completos: 0, comNota: 0 };
 
   const [porTipo, porStatus, comNota] = await Promise.all([
     prisma.itemLista.groupBy({ by: ["tipo"], where: { userId }, _count: { _all: true } }),
@@ -44,5 +45,6 @@ export async function resumoDaLista(userId: string) {
 
   const total = Object.values(tipos).reduce((a, b) => a + b, 0);
   const completos = porStatus.filter((g) => g.status === "COMPLETO").reduce((a, g) => a + g._count._all, 0);
-  return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total };
+  // antes: return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total };
+  return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total, completos, comNota };
 }

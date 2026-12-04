@@ -23,6 +23,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   lista         ItemLista[]
+  perfilPublico PerfilPublico? // existe = perfil aberto a todos (04/12/2026)
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -109,4 +110,15 @@ model ItemLista {
   @@unique([userId, mediaId])
   @@index([userId, tipo])
   @@map("lista_item")
+}
+
+// Perfil público (04/12/2026): uma linha por jogador que ligou "Deixar meu perfil público".
+// Fica numa tabela à parte (e não numa coluna de "user") de propósito: se o SQL 005 ainda
+// não tiver sido rodado, só o perfil público falha; o login continua funcionando.
+model PerfilPublico {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("perfil_publico")
 }

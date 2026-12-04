@@ -4,6 +4,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { bancoConfigurado, prisma } from "./db";
+import { after } from "next/server";
+import { emailRedefinirSenha, enviarEmail } from "./email";
 
 // Login do OtakuVerso (Better Auth): e-mail e senha, sessão em cookie.
 // Os campos do jogador ficam na tabela "user" (veja prisma/schema.prisma).
@@ -22,6 +24,16 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     autoSignIn: true, // entra direto depois de criar a conta
+    // Esqueci minha senha (04/12/2026): o link chega por e-mail (Resend, src/lib/email.ts),
+    // vale 1 hora e, ao trocar a senha, as outras sessões abertas saem.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      const msg = emailRedefinirSenha(user.name, url);
+      // after(): o envio roda depois da resposta. Assim a resposta demora o mesmo com ou sem
+      // conta, e ninguém descobre pelo tempo se um e-mail está cadastrado.
+      after(() => enviarEmail({ para: user.email, ...msg }).catch((e) => console.error("Falha ao enviar o e-mail:", e)));
+    },
   },
   user: {
     additionalFields: {

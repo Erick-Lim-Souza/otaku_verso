@@ -55,7 +55,7 @@ export default function BarraInferior() {
       href: sessao ? "/perfil" : "/entrar",
       rotulo: sessao ? "Perfil" : "Entrar",
       icone: icones.perfil,
-      ativo: ["/perfil", "/configuracoes", "/entrar", "/cadastro"].some((p) => pathname.startsWith(p)),
+      ativo: ["/perfil", "/configuracoes", "/conquistas", "/entrar", "/cadastro", "/esqueci-senha", "/redefinir-senha"].some((p) => pathname.startsWith(p)),
     },
   ];
 

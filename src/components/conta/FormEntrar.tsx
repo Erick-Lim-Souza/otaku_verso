@@ -49,6 +49,10 @@ export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: b
         value={senha}
         onChange={(e) => setSenha(e.target.value)}
       />
+      {/* Esqueci minha senha (04/12/2026) */}
+      <Link href="/esqueci-senha" className="-mt-2 self-end text-xs font-bold text-suave hover:text-neon">
+        Esqueci minha senha
+      </Link>
       {/* Antes: {erro && <Mensagem tipo="erro">{erro}</Mensagem>} */}
       <ModalAviso aviso={erro ? { tipo: "erro", titulo: "Não foi possível entrar", mensagem: erro } : null} aoFechar={() => setErro(null)} />
       {enviando && <CarregandoTela texto="Entrando…" />}

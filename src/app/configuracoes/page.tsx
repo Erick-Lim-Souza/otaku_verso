@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import AvisoSemBanco from "@/components/conta/AvisoSemBanco";
 import FormConfiguracoes, { type DadosConfig } from "@/components/conta/FormConfiguracoes";
 import SecaoFoto from "@/components/conta/SecaoFoto";
+import SecaoPerfilPublico from "@/components/conta/SecaoPerfilPublico";
 import { sessaoAtual } from "@/lib/auth";
 import { bancoConfigurado } from "@/lib/db";
+import { perfilEhPublico } from "@/lib/jogador-publico";
 
 export const metadata: Metadata = { title: "Configurações", robots: { index: false, follow: false } };
 
@@ -39,6 +41,7 @@ export default async function Page() {
         idiomaTitulos: u.idiomaTitulos ?? "romaji",
       }
     : EXEMPLO;
+  const publico = u ? await perfilEhPublico(u.id) : false;
 
   return (
     <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-5 py-12 md:px-10">
@@ -46,6 +49,8 @@ export default async function Page() {
       {!bancoConfigurado && <AvisoSemBanco />}
       {/* <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} /> antes da Aparência */}
       <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} moldura={u?.moldura ?? null} bancoPronto={bancoConfigurado} />
+      {/* Perfil público (04/12/2026) */}
+      <SecaoPerfilPublico userId={u?.id ?? "exemplo"} publico={publico} bancoPronto={bancoConfigurado && !!u} />
       <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} />
     </main>
   );

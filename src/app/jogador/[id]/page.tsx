@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Avatar from "@/components/conta/Avatar";
+import BarraNivel from "@/components/jogador/BarraNivel";
+import GradeConquistas from "@/components/jogador/GradeConquistas";
+import { rotaDaMidia } from "@/lib/apis/anilist";
+import { sessaoAtual } from "@/lib/auth";
+import { avaliarConquistas } from "@/lib/conquistas";
+import { nivelDoXp } from "@/lib/jogador";
+import { jogadorPorId, listaPublica, perfilEhPublico } from "@/lib/jogador-publico";
+import { COR_STATUS, nomeStatus } from "@/lib/lista";
+import { resumoDaLista } from "@/lib/lista-servidor";
+
+// Perfil público de um jogador (04/12/2026). Só abre se o dono ligou "Deixar meu perfil público"
+// em Configurações; o próprio dono sempre vê, com um aviso quando ainda está privado.
+// Fora do Google: é a página de uma pessoa, não precisa aparecer em buscas.
+export const metadata: Metadata = { title: "Jogador", robots: { index: false, follow: false } };
+
+const SECOES = [
+  { tipo: "ANIME", rotulo: "Animes" },
+  { tipo: "MANGA", rotulo: "Mangás" },
+  { tipo: "NOVEL", rotulo: "Light Novels" },
+] as const;
+
+export default async function Page(props: PageProps<"/jogador/[id]">) {
+  const { id } = await props.params;
+  const [jogador, publico, sessao] = await Promise.all([jogadorPorId(id), perfilEhPublico(id), sessaoAtual()]);
+  const ehDono = sessao?.user.id === id;
+  if (!jogador || (!publico && !ehDono)) notFound();
+
+  const [resumo, lista] = await Promise.all([resumoDaLista(id), listaPublica(id)]);
+  const n = nivelDoXp(resumo.xp);
+  const conquistas = avaliarConquistas({ ...resumo });
+  const liberadas = conquistas.filter((c) => c.liberada);
+
+  return (
+    <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
+      {ehDono && !publico && (
+        <p className="rounded-xl border border-estrela/50 bg-estrela/10 px-4 py-3 text-sm text-texto-2">
+          Só você está vendo esta página. Para outras pessoas verem, ligue <strong>Deixar meu perfil público</strong> em{" "}
+          <Link href="/configuracoes#perfil-publico" className="font-bold text-neon underline">
+            Configurações
+          </Link>
+          .
+        </p>
+      )}
+
+      <section className="relative overflow-hidden rounded-[20px] border border-borda bg-painel">
+        <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" />
+        <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
+          <Avatar foto={jogador.image} classe={jogador.classe} tamanho={112} moldura={jogador.moldura} />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
+            <h1 className="truncate font-display text-[48px] leading-none tracking-[0.03em] md:text-[56px]">{jogador.name}</h1>
+            <p className="text-sm text-suave">
+              {[jogador.raca, jogador.classe].filter(Boolean).join(" · ") || "Sem classe"}
+              {jogador.universo ? ` · Universo: ${jogador.universo}` : ""}
+            </p>
+            <BarraNivel xp={resumo.xp} className="mt-2 max-w-md" />
+            <p className="text-xs text-apagado">
+              Membro desde {jogador.createdAt.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })} · {resumo.total} obras na lista
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">
+          Conquistas <span className="text-xl text-apagado">{liberadas.length}/{conquistas.length}</span>
+        </h2>
+        {liberadas.length > 0 ? (
+          <GradeConquistas conquistas={liberadas} />
+        ) : (
+          <p className="text-sm text-suave">Nenhuma conquista liberada ainda.</p>
+        )}
+      </section>
+
+      {SECOES.map((s) =>
+        lista[s.tipo].length > 0 ? (
+          <section key={s.tipo}>
+            <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">{s.rotulo}</h2>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-4">
+              {lista[s.tipo].map((i) => (
+                <Link
+                  key={i.id}
+                  href={rotaDaMidia({ id: i.mediaId, type: i.tipo === "ANIME" ? "ANIME" : "MANGA", format: i.tipo === "NOVEL" ? "NOVEL" : i.formato })}
+                  className="card-obra group block overflow-hidden rounded-[14px] border border-borda bg-painel"
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden bg-[#173A2A]">
+                    {i.capa && <Image src={i.capa} alt={`Capa de ${i.titulo}`} fill sizes="(max-width: 768px) 40vw, 160px" className="card-obra-capa object-cover" />}
+                    <span className={`absolute left-2 top-2 rounded-md px-2 py-0.5 text-[11px] font-extrabold ${COR_STATUS[i.status] ?? "bg-white/20"}`}>
+                      {nomeStatus(i.status, i.tipo)}
+                    </span>
+                    {i.nota && <span className="absolute right-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-bold text-estrela">★ {i.nota}</span>}
+                  </div>
+                  <p className="truncate px-3 py-2.5 font-display text-[17px] tracking-[0.02em]">{i.titulo}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null,
+      )}
+    </main>
+  );
+}
