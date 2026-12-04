@@ -25,12 +25,36 @@ export function Campo({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { rotulo: string; ajuda?: string }) {
   const id = useId();
+  // Ver/esconder senha (04/12/2026): campos de senha ganham um olho no canto direito.
+  // Antes: <input id={id} className={estiloCampo} {...props} /> para todos os campos.
+  const [mostrar, setMostrar] = useState(false);
+  const ehSenha = props.type === "password";
   return (
     <div>
       <label htmlFor={id} className={estiloRotulo}>
         {rotulo}
       </label>
-      <input id={id} className={estiloCampo} {...props} />
+      {ehSenha ? (
+        <div className="relative">
+          <input id={id} className={`${estiloCampo} pr-12`} {...props} type={mostrar ? "text" : "password"} />
+          <button
+            type="button"
+            onClick={() => setMostrar((v) => !v)}
+            aria-label={mostrar ? "Esconder senha" : "Mostrar senha"}
+            aria-pressed={mostrar}
+            aria-controls={id}
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-[10px] text-apagado transition hover:text-neon focus-visible:text-neon"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {mostrar && <path d="M4 4l16 16" />}
+            </svg>
+          </button>
+        </div>
+      ) : (
+        <input id={id} className={estiloCampo} {...props} />
+      )}
       {ajuda && <p className="mt-1 text-xs text-apagado">{ajuda}</p>}
     </div>
   );
