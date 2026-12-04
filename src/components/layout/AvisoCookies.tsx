@@ -53,7 +53,8 @@ export default function AvisoCookies() {
     <div
       role="region"
       aria-label="Aviso de cookies"
-      className="anim-subir-aviso fixed inset-x-0 bottom-0 z-40 p-3 md:p-5"
+      /* antes: className="anim-subir-aviso fixed ..." — aviso-cookies sobe acima da barra de baixo no celular */
+      className="aviso-cookies anim-subir-aviso fixed inset-x-0 bottom-0 z-40 p-3 md:p-5"
     >
       <div className="mx-auto flex max-w-[1100px] flex-col gap-4 rounded-2xl border border-borda-forte bg-painel/95 p-5 shadow-[0_-8px_40px_rgba(0,0,0,0.5)] backdrop-blur md:flex-row md:items-center">
         <span className="planeta-pulso hidden shrink-0 md:block">

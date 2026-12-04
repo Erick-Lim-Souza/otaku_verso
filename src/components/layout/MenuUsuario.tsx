@@ -29,7 +29,8 @@ export default function MenuUsuario() {
     };
   }, [aberto]);
 
-  const classeBase = "ml-auto shrink-0 sm:ml-0";
+  // antes: "ml-auto shrink-0 sm:ml-0" (agora a busca do topo só aparece de md para cima)
+  const classeBase = "ml-auto shrink-0 md:ml-0";
 
   // Com erro (ex.: banco ainda não configurado) mostra "Entrar" em vez de ficar carregando.
   if (isPending && !error) return <span className={`${classeBase} h-9 w-[76px] rounded-full border border-borda`} aria-hidden="true" />;
@@ -60,12 +61,15 @@ export default function MenuUsuario() {
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-3 text-[13px] font-bold transition hover:border-neon"
+        aria-label={`Menu da conta de ${u.name}`}
+        // antes: "... py-1 pl-1 pr-3 ..."
+        className="flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-1 text-[13px] font-bold transition hover:border-neon sm:pr-3"
       >
         {/* Antes: <span ...>{emblemaDaClasse(u.classe)}</span> */}
         {/* <Avatar foto={u.image} classe={u.classe} tamanho={28} /> antes das molduras */}
         <Avatar foto={u.image} classe={u.classe} tamanho={30} moldura={u.moldura ?? null} simples />
-        <span className="max-w-[110px] truncate">{u.name}</span>
+        {/* antes: className="max-w-[110px] truncate" — no celular só o avatar, para caber o botão ☰ */}
+        <span className="hidden max-w-[110px] truncate sm:inline">{u.name}</span>
       </button>
       {aberto && (
         <div role="menu" className="absolute right-0 top-[calc(100%+8px)] z-30 w-52 overflow-hidden rounded-xl border border-borda bg-painel py-1 shadow-[0_12px_40px_rgba(0,0,0,0.5)]">

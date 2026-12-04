@@ -145,7 +145,9 @@ export default async function Home() {
         <section>
           <h2 className="mb-5 font-display text-[32px] tracking-[0.04em]">Top 5 de todos os tempos</h2>
           {/* Antes das animações: <div className="grid gap-6 md:grid-cols-3"> */}
-          <AparecerAoRolar className="cascata grid gap-6 md:grid-cols-3">
+          {/* antes: "cascata grid gap-6 md:grid-cols-3" — no celular a coluna crescia com os títulos longos
+              e alargava a página inteira; grid-cols-1 limita a coluna à largura da tela (04/12/2026) */}
+          <AparecerAoRolar className="cascata grid grid-cols-1 gap-6 md:grid-cols-3">
             {tops.map((c) => (
               <div key={c.titulo} className="rounded-2xl border border-borda bg-painel p-5">
                 <div className="mb-3.5 flex items-baseline justify-between gap-3">
