@@ -7,9 +7,9 @@ import SecaoPerfilPublico from "@/components/conta/SecaoPerfilPublico";
 import { sessaoAtual } from "@/lib/auth";
 import { bancoConfigurado } from "@/lib/db";
 import { perfilEhPublico } from "@/lib/jogador-publico";
-import { avaliarConquistas, mensagemConvite } from "@/lib/conquistas";
+import { mensagemConvite } from "@/lib/conquistas";
+import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import { nivelDoXp } from "@/lib/jogador";
-import { resumoDaLista } from "@/lib/lista-servidor";
 
 export const metadata: Metadata = { title: "Configurações", robots: { index: false, follow: false } };
 
@@ -46,9 +46,10 @@ export default async function Page() {
     : EXEMPLO;
   const publico = u ? await perfilEhPublico(u.id) : false;
   // Convite do compartilhar (04/12/2026): nível e conquistas atuais do jogador
-  const r = u ? await resumoDaLista(u.id) : null;
+  // antes: resumoDaLista + avaliarConquistas({ ...r }) (16 conquistas só da lista)
+  const r = u ? await conquistasDoJogador(u.id) : null;
   const mensagem =
-    u && r ? mensagemConvite(u.name, nivelDoXp(r.xp).nivel, avaliarConquistas({ ...r }).filter((c) => c.liberada).length) : undefined;
+    u && r ? mensagemConvite(u.name, nivelDoXp(r.estatisticas.xp).nivel, r.conquistas.filter((c) => c.liberada).length) : undefined;
 
   return (
     <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-5 py-12 md:px-10">

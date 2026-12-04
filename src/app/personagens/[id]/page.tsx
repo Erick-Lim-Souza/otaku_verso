@@ -11,6 +11,14 @@ import {
   limparBio,
 } from "@/lib/apis/anilist-personagens";
 import { OG_BASE, resumir } from "@/lib/site";
+import AcoesPersonagem from "@/components/comunidade/AcoesPersonagem";
+import BotaoCompartilhar from "@/components/comunidade/BotaoCompartilhar";
+import ConviteVisitante from "@/components/comunidade/ConviteVisitante";
+import { sessaoAtual } from "@/lib/auth";
+import { mensagemPersonagem } from "@/lib/compartilhar";
+import { meuPersonagem, notaDosFas } from "@/lib/personagens-servidor";
+import { Suspense } from "react";
+import SecaoComentarios from "@/components/comunidade/SecaoComentarios";
 
 function lerId(id: string) {
   const n = Number(id);
@@ -38,6 +46,9 @@ export default async function Page(props: PageProps<"/personagens/[id]">) {
   if (!id) notFound();
   const p = await buscarPersonagem(id);
   if (!p) notFound();
+  // Favoritos, estrelas e Nota dos fãs (04/12/2026)
+  const sessao = await sessaoAtual();
+  const [meu, fas] = await Promise.all([sessao ? meuPersonagem(sessao.user.id, id) : null, notaDosFas(id)]);
 
   const bio = limparBio(p.description);
   const vozes = dubladores(p);
@@ -53,6 +64,9 @@ export default async function Page(props: PageProps<"/personagens/[id]">) {
   ];
 
   return (
+    <>
+      {/* Convite para quem chega sem conta (04/12/2026) */}
+      <ConviteVisitante texto="Crie seu jogador grátis e favorite este personagem." />
     <main className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-10 px-5 py-12 md:px-10">
       <aside className="flex w-full flex-col gap-5 md:w-[300px]">
         <div className="relative mx-auto aspect-[2/3] w-[240px] overflow-hidden rounded-2xl border border-borda-forte bg-[#173A2A] md:w-full">
@@ -80,6 +94,16 @@ export default async function Page(props: PageProps<"/personagens/[id]">) {
           <p className="text-xs font-extrabold tracking-[0.12em] text-neon">PERSONAGEM</p>
           <h1 className="mt-1 font-display text-5xl leading-[0.95] md:text-[72px]">{p.name.userPreferred}</h1>
           {p.name.native && <p className="mt-2 text-suave">{p.name.native}</p>}
+        </div>
+
+        {/* Favoritar, estrelas e compartilhar (04/12/2026) */}
+        <div className="flex flex-col gap-3">
+          <AcoesPersonagem personagemId={id} nome={p.name.userPreferred} inicial={meu} fas={fas} logado={Boolean(sessao)} />
+          <BotaoCompartilhar
+            caminho={`/personagens/${id}`}
+            titulo={`${p.name.userPreferred} no OtakuVerso`}
+            mensagem={mensagemPersonagem(p.name.userPreferred)}
+          />
         </div>
 
         <section>
@@ -141,7 +165,12 @@ export default async function Page(props: PageProps<"/personagens/[id]">) {
             </div>
           </section>
         )}
+        {/* Comentários (04/12/2026) */}
+        <Suspense fallback={<p className="text-sm text-apagado">Carregando comentários…</p>}>
+          <SecaoComentarios alvoTipo="PERSONAGEM" alvoId={id} titulo={p.name.userPreferred} />
+        </Suspense>
       </div>
     </main>
+    </>
   );
 }

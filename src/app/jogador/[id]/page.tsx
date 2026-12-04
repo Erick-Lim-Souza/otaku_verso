@@ -7,7 +7,11 @@ import BarraNivel from "@/components/jogador/BarraNivel";
 import GradeConquistas from "@/components/jogador/GradeConquistas";
 import { rotaDaMidia } from "@/lib/apis/anilist";
 import { sessaoAtual } from "@/lib/auth";
-import { avaliarConquistas } from "@/lib/conquistas";
+import { conquistasDoJogador } from "@/lib/conquistas-servidor";
+import BotaoAmizade from "@/components/comunidade/BotaoAmizade";
+import GradePersonagens from "@/components/comunidade/GradePersonagens";
+import { amigosDe, relacaoCom } from "@/lib/amizade-servidor";
+import { favoritosDoJogador } from "@/lib/personagens-servidor";
 import { nivelDoXp } from "@/lib/jogador";
 import { jogadorPorId, listaPublica, perfilEhPublico } from "@/lib/jogador-publico";
 import { COR_STATUS, nomeStatus } from "@/lib/lista";
@@ -48,9 +52,18 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
   const ehDono = sessao?.user.id === id;
   if (!jogador || (!publico && !ehDono)) notFound();
 
-  const [resumo, lista] = await Promise.all([resumoDaLista(id), listaPublica(id)]);
+  // antes: resumoDaLista(id) + avaliarConquistas({ ...resumo }) (16 conquistas só da lista)
+  // Favoritos, amigos e o botão de amizade (04/12/2026)
+  const [dados, lista, favoritos, amigos, relacao] = await Promise.all([
+    conquistasDoJogador(id),
+    listaPublica(id),
+    favoritosDoJogador(id, 18),
+    amigosDe(id, { limite: 30, soPublicos: true }),
+    sessao && !ehDono ? relacaoCom(sessao.user.id, id) : null,
+  ]);
+  const resumo = dados.estatisticas;
   const n = nivelDoXp(resumo.xp);
-  const conquistas = avaliarConquistas({ ...resumo });
+  const conquistas = dados.conquistas;
   const liberadas = conquistas.filter((c) => c.liberada);
 
   return (
@@ -81,6 +94,10 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
               Membro desde {jogador.createdAt.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })} · {resumo.total} obras na lista
             </p>
           </div>
+          {/* Amizade (04/12/2026): só aparece para outros jogadores, e só se este perfil é público */}
+          {!ehDono && publico && (
+            <BotaoAmizade outroId={id} nick={jogador.name} inicial={relacao?.relacao ?? "nenhuma"} amizadeId={relacao?.id ?? null} logado={Boolean(sessao)} />
+          )}
         </div>
       </section>
 
@@ -94,6 +111,33 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
           <p className="text-sm text-suave">Nenhuma conquista liberada ainda.</p>
         )}
       </section>
+
+      {/* Personagens favoritos e amigos (04/12/2026) */}
+      {favoritos.length > 0 && (
+        <section>
+          <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">
+            Personagens favoritos <span className="text-xl text-apagado">{favoritos.length}</span>
+          </h2>
+          <GradePersonagens personagens={favoritos} />
+        </section>
+      )}
+      {amigos.length > 0 && (
+        <section>
+          <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">
+            Amigos <span className="text-xl text-apagado">{amigos.length}</span>
+          </h2>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+            {amigos.map((a) => (
+              <li key={a.id}>
+                <Link href={`/jogador/${a.id}`} className="flex items-center gap-3 rounded-xl border border-borda bg-painel p-3 transition hover:border-neon/60 hover:text-neon">
+                  <Avatar foto={a.image} classe={a.classe} tamanho={36} moldura={a.moldura} simples />
+                  <span className="truncate text-sm font-bold">{a.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {SECOES.map((s) =>
         lista[s.tipo].length > 0 ? (

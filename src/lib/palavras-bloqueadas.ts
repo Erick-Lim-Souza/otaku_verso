@@ -1,0 +1,32 @@
+// Palavras que bloqueiam um comentário (04/12/2026). Lista editável: acrescente ou tire à vontade.
+// Escreva sem acento e em minúsculas; o filtro ignora acentos, maiúsculas e trocas como 4→a, 3→e, 0→o, 1→i.
+// A palavra precisa aparecer inteira (ou com letras repetidas, como "idiotaaa").
+export const PALAVRAS_BLOQUEADAS = [
+  "arrombado",
+  "arrombada",
+  "babaca",
+  "bosta",
+  "buceta",
+  "caralho",
+  "corno",
+  "cuzao",
+  "desgracado",
+  "desgracada",
+  "fdp",
+  "filho da puta",
+  "imbecil",
+  "otario",
+  "otaria",
+  "porra",
+  "puta",
+  "retardado",
+  "retardada",
+  "vagabundo",
+  "vagabunda",
+  "viado",
+  "piranha",
+  "vadia",
+  "nazista",
+  "se mata",
+  "vai se matar",
+];

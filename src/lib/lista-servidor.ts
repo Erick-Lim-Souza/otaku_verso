@@ -30,7 +30,7 @@ export async function notaOtakuverso(mediaId: number): Promise<{ media: number |
 export async function resumoDaLista(userId: string) {
   const vazio = { ANIME: 0, MANGA: 0, NOVEL: 0 } as Record<TipoLista, number>;
   // completos e comNota entram no retorno para as conquistas (04/12/2026)
-  if (!bancoConfigurado) return { porTipo: vazio, porStatus: {} as Record<string, number>, xp: 0, total: 0, completos: 0, comNota: 0 };
+  if (!bancoConfigurado) return { porTipo: vazio, porStatus: {} as Record<string, number>, xp: 0, xpLista: 0, total: 0, completos: 0, comNota: 0 };
 
   const [porTipo, porStatus, comNota] = await Promise.all([
     prisma.itemLista.groupBy({ by: ["tipo"], where: { userId }, _count: { _all: true } }),
@@ -46,5 +46,19 @@ export async function resumoDaLista(userId: string) {
   const total = Object.values(tipos).reduce((a, b) => a + b, 0);
   const completos = porStatus.filter((g) => g.status === "COMPLETO").reduce((a, g) => a + g._count._all, 0);
   // antes: return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total };
-  return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total, completos, comNota };
+  // return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total, completos, comNota };
+  // Desde 04/12/2026 o XP soma também o das conquistas já recebidas ("Receber XP").
+  const xpLista = calcularXp({ total, completos, comNota });
+  return { porTipo: tipos, porStatus: status, xp: xpLista + (await xpRecebido(userId)), xpLista, total, completos, comNota };
+}
+
+/** XP das conquistas já recebidas. Sem a tabela do SQL 006 ainda, conta 0 (o site continua funcionando). */
+export async function xpRecebido(userId: string): Promise<number> {
+  if (!bancoConfigurado) return 0;
+  try {
+    const r = await prisma.conquistaResgatada.aggregate({ where: { userId }, _sum: { xp: true } });
+    return r._sum.xp ?? 0;
+  } catch {
+    return 0;
+  }
 }

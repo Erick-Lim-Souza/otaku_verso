@@ -68,7 +68,11 @@ export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: b
       </button>
       <p className="text-center text-sm text-suave">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="font-bold text-neon hover:text-neon-claro">
+        {/* antes: href="/cadastro" (desde 04/12/2026 leva junto a página de volta) */}
+        <Link
+          href={voltarPara === "/perfil" ? "/cadastro" : `/cadastro?voltar=${encodeURIComponent(voltarPara)}`}
+          className="font-bold text-neon hover:text-neon-claro"
+        >
           Crie seu jogador
         </Link>
       </p>

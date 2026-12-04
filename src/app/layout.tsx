@@ -8,6 +8,7 @@ import BarraInferior from "@/components/layout/BarraInferior";
 import RegistrarPWA from "@/components/pwa/RegistrarPWA";
 import ConviteInstalar from "@/components/pwa/ConviteInstalar";
 import JanelasDaConta from "@/components/conta/JanelasDaConta";
+import AvisoConquistas from "@/components/conquistas/AvisoConquistas";
 import { OG_BASE, SITE_DESCRICAO, SITE_NOME, SITE_TITULO, SITE_URL } from "@/lib/site";
 // SITE_TITULO também é usado na home (src/app/page.tsx).
 import "./globals.css";
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Janelas animadas (04/12/2026): convite para instalar, bem-vindo de volta e volte logo */}
         <ConviteInstalar />
         <JanelasDaConta />
+        {/* Conquista desbloqueada! (04/12/2026) */}
+        <AvisoConquistas />
       </body>
     </html>
   );

@@ -21,7 +21,8 @@ export default function BarraNivel({ xp, className = "" }: { xp: number; classNa
         aria-valuemin={0}
         aria-valuemax={n.proximo}
       >
-        <div className="h-full rounded-full bg-neon shadow-[0_0_12px_rgba(0,255,136,0.6)]" style={{ width: `${pct}%` }} />
+        {/* transition desde 04/12/2026: a barra enche devagar ao receber XP de conquista */}
+        <div className="h-full rounded-full bg-neon shadow-[0_0_12px_rgba(0,255,136,0.6)] transition-[width] duration-1000 ease-out" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

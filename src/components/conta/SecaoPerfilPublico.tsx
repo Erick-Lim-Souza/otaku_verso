@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { definirPerfilPublico } from "@/app/acoes/perfil";
+import { conferirConquistas } from "@/lib/janelas";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
 import { estiloBotaoSecundario } from "./ui";
 
@@ -31,7 +32,7 @@ export default function SecaoPerfilPublico({
       if (!r.ok) {
         setLigado(!novo);
         setErro(r.erro);
-      }
+      } else conferirConquistas(); // "Portas abertas" (04/12/2026)
     });
   }
 

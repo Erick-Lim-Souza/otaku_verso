@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { conferirConquistas } from "@/lib/janelas";
 import { removerDaLista, salvarNaLista } from "@/app/acoes/lista";
 import { COR_STATUS, nomeStatus, STATUS_LISTA, type ItemDaLista, type ObraParaLista, type StatusLista } from "@/lib/lista";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
@@ -50,6 +51,7 @@ export default function BotaoLista({
       setRascunho(completo);
       setAberto(false);
       router.refresh();
+      conferirConquistas(); // alguma conquista nova? (04/12/2026)
     });
   }
 
@@ -67,6 +69,7 @@ export default function BotaoLista({
           setRascunho({ status: "PLANEJADO", nota: null, progresso: 0 });
           setAberto(false);
           router.refresh();
+          conferirConquistas(); // alguma conquista nova? (04/12/2026)
         }),
     });
   }

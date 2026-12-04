@@ -4,9 +4,8 @@
 import { revalidatePath } from "next/cache";
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { avaliarConquistas } from "@/lib/conquistas";
+import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import { nivelDoXp } from "@/lib/jogador";
-import { resumoDaLista } from "@/lib/lista-servidor";
 
 type Resultado = { ok: true } | { ok: false; erro: string };
 
@@ -34,7 +33,8 @@ export async function definirPerfilPublico(publico: boolean): Promise<Resultado>
 export async function meuResumo(): Promise<{ nivel: number; xp: number; conquistas: number } | null> {
   const sessao = await sessaoAtual();
   if (!sessao) return null;
-  const r = await resumoDaLista(sessao.user.id);
-  const conquistas = avaliarConquistas({ ...r }).filter((c) => c.liberada).length;
-  return { nivel: nivelDoXp(r.xp).nivel, xp: r.xp, conquistas };
+  // antes (16 conquistas, só da lista): avaliarConquistas({ ...r }) com r = resumoDaLista(...)
+  const { conquistas: todas, estatisticas } = await conquistasDoJogador(sessao.user.id);
+  const conquistas = todas.filter((c) => c.liberada).length;
+  return { nivel: nivelDoXp(estatisticas.xp).nivel, xp: estatisticas.xp, conquistas };
 }

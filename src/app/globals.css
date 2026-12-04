@@ -308,3 +308,34 @@ dialog.janela-animada::backdrop { animation: aparecer 0.3s ease-out both; }
   40%, 80% { transform: rotate(14deg); }
 }
 .anim-acenar { transform-origin: 70% 80%; animation: acenar 1.4s ease-in-out 0.4s 2; }
+/* ===========================================================================
+   Conquistas (04/12/2026): janela "Conquista desbloqueada!" e o "+XP" ao receber.
+   =========================================================================== */
+/* O emblema surge girando e fica pulsando com brilho neon */
+@keyframes emblema-surgir {
+  0% { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  60% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  100% { transform: none; }
+}
+.anim-emblema { display: inline-block; animation: emblema-surgir 0.8s cubic-bezier(0.2, 0.8, 0.3, 1.2) both, pulso-neon 2.4s ease-in-out 0.8s infinite; }
+/* Raios de luz girando atrás do emblema */
+@keyframes raios-girar { to { transform: rotate(360deg); } }
+.raios-conquista {
+  background: repeating-conic-gradient(from 0deg, rgb(0 255 136 / 0.22) 0deg 10deg, transparent 10deg 30deg);
+  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: raios-girar 12s linear infinite;
+}
+/* "+50 XP" sobe e some */
+@keyframes xp-subir {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-18px) scale(1); }
+  100% { opacity: 0; transform: translateY(-36px) scale(0.95); }
+}
+.anim-xp-subir { animation: xp-subir 1.4s ease-out both; }
+/* Subiu de nível: o número do nível dá um salto */
+@keyframes nivel-subiu {
+  0%, 100% { transform: none; text-shadow: none; }
+  40% { transform: scale(1.35); text-shadow: 0 0 24px #00ff88; }
+}
+.anim-nivel-subiu { display: inline-block; animation: nivel-subiu 0.9s ease-out both; }

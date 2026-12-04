@@ -5,6 +5,10 @@ import AparecerAoRolar from "@/components/ui/AparecerAoRolar";
 import EpisodiosAnime from "./EpisodiosAnime";
 import BotaoLista from "./BotaoLista";
 import NotaOtakuverso from "./NotaOtakuverso";
+import BotaoCompartilhar from "@/components/comunidade/BotaoCompartilhar";
+import ConviteVisitante from "@/components/comunidade/ConviteVisitante";
+import { mensagemObra } from "@/lib/compartilhar";
+import SecaoComentarios from "@/components/comunidade/SecaoComentarios";
 import { tipoDaObra, type ItemDaLista } from "@/lib/lista";
 import { formato, generos, limparSinopse, nota, rotaDaMidia } from "@/lib/apis/anilist";
 import { linkBibliotecaIsekai } from "@/lib/parceiros";
@@ -76,6 +80,8 @@ export default function DetalheObra({
 
   return (
     <>
+      {/* Convite para quem chega sem conta (04/12/2026) */}
+      <ConviteVisitante texto="Crie seu jogador grátis e salve esta obra na sua lista." />
       <section className="relative overflow-hidden border-b border-borda bg-[#0F2219]">
         {obra.bannerImage && (
           <Image src={obra.bannerImage} alt="" fill priority sizes="100vw" className="object-cover opacity-25" />
@@ -185,6 +191,13 @@ export default function DetalheObra({
                   logado={logado}
                 />
               </div>
+              {/* Compartilhar (04/12/2026) */}
+              <BotaoCompartilhar
+                caminho={rotaDaMidia(obra)}
+                titulo={`${obra.title.userPreferred} no OtakuVerso`}
+                mensagem={mensagemObra(obra.title.userPreferred, tipoDaObra(obra.type, obra.format))}
+                className="self-start"
+              />
             </div>
           </div>
         </div>
@@ -287,6 +300,11 @@ export default function DetalheObra({
               </AparecerAoRolar>
             </section>
           )}
+
+          {/* Comentários (04/12/2026) */}
+          <Suspense fallback={<p className="text-sm text-apagado">Carregando comentários…</p>}>
+            <SecaoComentarios alvoTipo={tipoDaObra(obra.type, obra.format)} alvoId={obra.id} titulo={obra.title.userPreferred} />
+          </Suspense>
         </div>
 
         <aside className="flex flex-[1_1_300px] flex-col gap-5">
@@ -321,7 +339,11 @@ export default function DetalheObra({
 
           <div className={caixa}>
             <h2 className="mb-1.5 font-display text-[26px]">Na comunidade</h2>
-            <p className="text-sm text-apagado">Discussões sobre esta obra chegam com a Comunidade.</p>
+            {/* antes: <p className="text-sm text-apagado">Discussões sobre esta obra chegam com a Comunidade.</p> */}
+            <p className="text-sm text-apagado">Veja o que os outros fãs acharam e deixe a sua opinião.</p>
+            <a href="#comentarios" className="mt-2 inline-block text-sm font-bold text-neon hover:text-neon-claro">
+              Ir para os comentários ↓
+            </a>
           </div>
         </aside>
       </main>

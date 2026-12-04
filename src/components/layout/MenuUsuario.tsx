@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+// import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { meusPedidosDeAmizade } from "@/app/acoes/amizade";
 import { authClient } from "@/lib/auth-client";
 // import { emblemaDaClasse } from "@/lib/jogador"; // antes da foto de perfil
 import Avatar from "@/components/conta/Avatar";
-import { SAIU_DA_CONTA } from "@/lib/janelas";
+// import { SAIU_DA_CONTA } from "@/lib/janelas";
+import { CONQUISTAS_PENDENTES, PEDIDOS_DE_AMIZADE, SAIU_DA_CONTA, ultimoPendentes } from "@/lib/janelas";
 
 // Canto do cabeçalho: "Entrar" para visitantes; avatar com menu para quem está logado.
 // Roda no navegador para o cabeçalho não deixar todas as páginas dinâmicas.
@@ -15,6 +18,34 @@ export default function MenuUsuario() {
   const { data: sessao, isPending, error } = authClient.useSession();
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  // Selo de conquistas com XP para receber (04/12/2026); quem conta é o AvisoConquistas
+  const [pendentes, setPendentes] = useState(ultimoPendentes);
+
+  useEffect(() => {
+    const aoAvisar = (e: Event) => setPendentes((e as CustomEvent<number>).detail ?? 0);
+    window.addEventListener(CONQUISTAS_PENDENTES, aoAvisar);
+    return () => window.removeEventListener(CONQUISTAS_PENDENTES, aoAvisar);
+  }, []);
+
+  // Pedidos de amizade esperando resposta (04/12/2026): confere ao entrar, ao mudar de página e quando o Perfil avisa
+  const caminho = usePathname();
+  const userId = sessao?.user.id;
+  const [pedidos, setPedidos] = useState(0);
+  useEffect(() => {
+    if (!userId) return;
+    let vivo = true;
+    const conferir = () =>
+      meusPedidosDeAmizade()
+        .then((n) => vivo && setPedidos(n))
+        .catch(() => {});
+    conferir();
+    window.addEventListener(PEDIDOS_DE_AMIZADE, conferir);
+    return () => {
+      vivo = false;
+      window.removeEventListener(PEDIDOS_DE_AMIZADE, conferir);
+    };
+  }, [userId, caminho]);
+  const selo = pendentes + (userId ? pedidos : 0);
 
   useEffect(() => {
     if (!aberto) return;
@@ -64,10 +95,18 @@ export default function MenuUsuario() {
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-haspopup="menu"
-        aria-label={`Menu da conta de ${u.name}`}
-        // antes: "... py-1 pl-1 pr-3 ..."
-        className="flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-1 text-[13px] font-bold transition hover:border-neon sm:pr-3"
+        aria-label={`Menu da conta de ${u.name}${selo > 0 ? ` (${selo} novidades: conquistas com XP ou pedidos de amizade)` : ""}`}
+        // antes: "... py-1 pl-1 pr-3 ..."; "relative" desde 04/12/2026 por causa do selo
+        className="relative flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-1 text-[13px] font-bold transition hover:border-neon sm:pr-3"
       >
+        {selo > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute -left-1 -top-1 z-10 grid h-5 min-w-5 place-items-center rounded-full bg-neon px-1 text-[11px] font-extrabold leading-none text-neon-escuro shadow-[0_0_10px_rgba(0,255,136,0.7)]"
+          >
+            {selo > 99 ? "99+" : selo}
+          </span>
+        )}
         {/* Antes: <span ...>{emblemaDaClasse(u.classe)}</span> */}
         {/* <Avatar foto={u.image} classe={u.classe} tamanho={28} /> antes das molduras */}
         <Avatar foto={u.image} classe={u.classe} tamanho={30} moldura={u.moldura ?? null} simples />
@@ -87,9 +126,18 @@ export default function MenuUsuario() {
               href={l.href}
               role="menuitem"
               onClick={() => setAberto(false)}
-              className="block px-4 py-2.5 text-sm text-texto hover:bg-white/5 hover:text-neon"
+              // antes: "block px-4 ..." (flex desde 04/12/2026, para o selo de XP)
+              className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm text-texto hover:bg-white/5 hover:text-neon"
             >
               {l.rotulo}
+              {l.href === "/conquistas" && pendentes > 0 && (
+                <span className="rounded-full bg-neon px-2 py-0.5 text-[11px] font-extrabold text-neon-escuro">+XP · {pendentes}</span>
+              )}
+              {l.href === "/perfil" && pedidos > 0 && (
+                <span className="rounded-full bg-neon px-2 py-0.5 text-[11px] font-extrabold text-neon-escuro">
+                  {pedidos} {pedidos === 1 ? "pedido" : "pedidos"}
+                </span>
+              )}
             </Link>
           ))}
           <button type="button" role="menuitem" onClick={sair} className="block w-full border-t border-borda px-4 py-2.5 text-left text-sm text-suave hover:bg-white/5 hover:text-neon">

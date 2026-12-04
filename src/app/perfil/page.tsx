@@ -11,7 +11,12 @@ import { XP } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
 import BarraNivel from "@/components/jogador/BarraNivel";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
-import { avaliarConquistas, mensagemConvite } from "@/lib/conquistas";
+import { avaliarConquistas, ESTATISTICAS_VAZIAS, mensagemConvite } from "@/lib/conquistas";
+import { conquistasDoJogador } from "@/lib/conquistas-servidor";
+import GradePersonagens from "@/components/comunidade/GradePersonagens";
+import PainelAmigos from "@/components/comunidade/PainelAmigos";
+import { amigosDe, pedidosRecebidos } from "@/lib/amizade-servidor";
+import { favoritosDoJogador } from "@/lib/personagens-servidor";
 import { perfilEhPublico } from "@/lib/jogador-publico";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false, follow: false } };
@@ -63,15 +68,17 @@ export default async function Page(props: PageProps<"/perfil">) {
   const n = nivelDoXp(p.xp);
   // const pct = Math.round((n.atual / n.proximo) * 100); // antes da BarraNivel (04/12/2026)
   // Conquistas e perfil público (04/12/2026)
-  const conquistas = avaliarConquistas({
-    total: resumo?.total ?? 0,
-    completos: resumo?.completos ?? 0,
-    comNota: resumo?.comNota ?? 0,
-    xp: p.xp,
-    porTipo: resumo?.porTipo ?? { ANIME: 0, MANGA: 0, NOVEL: 0 },
-  });
-  const liberadas = conquistas.filter((c) => c.liberada);
+  // antes: avaliarConquistas({ total, completos, comNota, xp, porTipo }) só com a lista (16 conquistas)
+  const dados = u ? await conquistasDoJogador(u.id) : null;
+  const conquistas = dados?.conquistas ?? avaliarConquistas({ ...ESTATISTICAS_VAZIAS, xp: p.xp });
+  // As mais difíceis primeiro na vitrine (as últimas de cada escada valem mais XP)
+  const liberadas = conquistas.filter((c) => c.liberada).sort((a, b) => b.xp - a.xp);
+  const aReceber = conquistas.filter((c) => c.liberada && !c.resgatada).length;
   const publico = u ? await perfilEhPublico(u.id) : false;
+  // Personagens favoritos (04/12/2026)
+  const favoritos = u ? await favoritosDoJogador(u.id, 12) : [];
+  // Amizades (04/12/2026)
+  const [pedidos, amigos] = u ? await Promise.all([pedidosRecebidos(u.id), amigosDe(u.id)]) : [[], []];
 
   return (
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
@@ -135,10 +142,37 @@ export default async function Page(props: PageProps<"/perfil">) {
             {liberadas.length ? liberadas.slice(0, 8).map((c) => c.emblema).join(" ") : <span className="text-sm text-suave">Adicione obras à lista para liberar a primeira.</span>}
           </p>
         </div>
-        <Link href="/conquistas" className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon">
-          Ver conquistas →
-        </Link>
+        {/* Desde 04/12/2026: destaca quando há XP para receber */}
+        {aReceber > 0 ? (
+          <Link
+            href="/conquistas"
+            className="rounded-xl bg-neon px-5 py-2.5 text-sm font-extrabold text-neon-escuro shadow-[0_0_20px_rgba(0,255,136,0.35)] transition hover:scale-[1.03] hover:bg-neon-claro"
+          >
+            Receber XP de {aReceber} {aReceber === 1 ? "conquista" : "conquistas"} →
+          </Link>
+        ) : (
+          <Link href="/conquistas" className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon">
+            Ver conquistas →
+          </Link>
+        )}
       </section>
+
+      {/* Amigos e pedidos de amizade (04/12/2026) */}
+      {u && <PainelAmigos pedidos={pedidos} amigos={amigos} />}
+
+      {/* Personagens favoritos (04/12/2026) */}
+      {u && (
+        <section className="rounded-2xl border border-borda bg-painel p-6">
+          <p className="mb-4 font-display text-3xl tracking-[0.04em]">
+            Personagens favoritos <span className="text-xl text-apagado">{favoritos.length}</span>
+          </p>
+          {favoritos.length > 0 ? (
+            <GradePersonagens personagens={favoritos} />
+          ) : (
+            <p className="text-sm text-suave">Abra um personagem e toque em ❤ Favoritar para ele aparecer aqui.</p>
+          )}
+        </section>
+      )}
 
       {/* Perfil público (04/12/2026) */}
       {u && (
@@ -163,7 +197,8 @@ export default async function Page(props: PageProps<"/perfil">) {
         <div>
           <p className="font-display text-3xl tracking-[0.04em]">Como ganhar XP</p>
           <p className="mt-1 text-sm text-suave">
-            +{XP.porObra} XP por obra na lista · +{XP.porCompleta} XP quando completa · +{XP.porNota} XP quando dá nota
+            +{XP.porObra} XP por obra na lista · +{XP.porCompleta} XP quando completa · +{XP.porNota} XP quando dá nota · e mais XP
+            ao receber cada conquista
           </p>
         </div>
         <Link href="/minha-lista" className="rounded-xl bg-neon px-5 py-2.5 text-sm font-extrabold text-neon-escuro transition hover:bg-neon-claro hover:scale-[1.03] active:scale-[0.97]">

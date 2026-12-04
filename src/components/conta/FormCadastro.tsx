@@ -14,7 +14,8 @@ import ModalAviso from "@/components/ui/ModalAviso";
 
 const IDADE_MINIMA = 13;
 
-export default function FormCadastro({ bancoPronto }: { bancoPronto: boolean }) {
+// voltarPara (04/12/2026): quem veio de uma obra compartilhada volta para ela depois de criar a conta
+export default function FormCadastro({ bancoPronto, voltarPara = "/perfil" }: { bancoPronto: boolean; voltarPara?: string }) {
   const router = useRouter();
   const [passo, setPasso] = useState<1 | 2>(1);
   const [erro, setErro] = useState<string | null>(null);
@@ -74,7 +75,8 @@ export default function FormCadastro({ bancoPronto }: { bancoPronto: boolean }) 
   }
 
   function irAoPerfil() {
-    router.push("/perfil");
+    // antes: router.push("/perfil");
+    router.push(voltarPara);
     router.refresh();
   }
 
@@ -136,7 +138,7 @@ export default function FormCadastro({ bancoPronto }: { bancoPronto: boolean }) 
           </button>
           <p className="text-center text-sm text-suave">
             Já tem conta?{" "}
-            <Link href="/entrar" className="font-bold text-neon hover:text-neon-claro">
+            <Link href={voltarPara === "/perfil" ? "/entrar" : `/entrar?voltar=${encodeURIComponent(voltarPara)}`} className="font-bold text-neon hover:text-neon-claro">
               Entrar
             </Link>
           </p>

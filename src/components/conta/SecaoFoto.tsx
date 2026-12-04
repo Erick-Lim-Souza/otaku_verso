@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { conferirConquistas } from "@/lib/janelas";
 import Avatar from "./Avatar";
 import { estiloBotao, estiloBotaoSecundario } from "./ui";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
@@ -68,6 +69,7 @@ export default function SecaoFoto({
     setPrevia(null);
     setAviso({ tipo: "sucesso", titulo: "Foto atualizada!", mensagem: "Sua nova foto já aparece no perfil." });
     router.refresh();
+    conferirConquistas(); // alguma conquista nova? (04/12/2026)
     refetch();
   }
 
@@ -84,6 +86,7 @@ export default function SecaoFoto({
         if (!r || !r.ok) return setAviso({ tipo: "erro", titulo: "Não deu certo", mensagem: "Tente de novo em instantes." });
         setAtual(null);
         router.refresh();
+        conferirConquistas(); // alguma conquista nova? (04/12/2026)
         refetch();
       },
     });
@@ -98,6 +101,7 @@ export default function SecaoFoto({
       setAvatarEscolhido(null);
       setAviso({ tipo: "sucesso", titulo: "Avatar atualizado!", mensagem: "Seu novo avatar já aparece no perfil e no menu." });
       router.refresh();
+      conferirConquistas(); // alguma conquista nova? (04/12/2026)
       refetch();
     });
   }
@@ -109,6 +113,7 @@ export default function SecaoFoto({
       setMolduraAtual(molduraEscolhida);
       setAviso({ tipo: "sucesso", titulo: "Moldura salva!", mensagem: "Ela já aparece no seu perfil." });
       router.refresh();
+      conferirConquistas(); // alguma conquista nova? (04/12/2026)
       refetch();
     });
   }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { conferirConquistas } from "@/lib/janelas";
 import { authClient, mensagemDeErro } from "@/lib/auth-client";
 import { CLASSES, GENEROS_JOGADOR, idade, IDIOMAS_TITULO, RACAS, UNIVERSOS, validarNick } from "@/lib/jogador";
 import { Campo, EscolhaComOutro, estiloBotao, estiloBotaoSecundario, Mensagem, Selecao } from "./ui";
@@ -59,6 +60,7 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
     if (error) return avisar(secao, { tipo: "erro", texto: mensagemDeErro(error) });
     avisar(secao, { tipo: "ok", texto: "Salvo!" });
     router.refresh();
+    conferirConquistas(); // alguma conquista nova? (04/12/2026)
   }
 
   async function salvarConta(e: React.FormEvent) {
@@ -110,6 +112,7 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
     await authClient.signOut();
     router.push("/");
     router.refresh();
+    conferirConquistas(); // alguma conquista nova? (04/12/2026)
   }
 
   // Antes (confirmação simples do navegador):
@@ -128,6 +131,7 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
         if (error) return setModal({ tipo: "erro", titulo: "Não deu certo", mensagem: mensagemDeErro(error) });
         router.push("/");
         router.refresh();
+        conferirConquistas(); // alguma conquista nova? (04/12/2026)
       },
     });
   }

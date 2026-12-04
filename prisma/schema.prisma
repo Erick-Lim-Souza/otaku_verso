@@ -24,6 +24,13 @@ model User {
   accounts      Account[]
   lista         ItemLista[]
   perfilPublico PerfilPublico? // existe = perfil aberto a todos (04/12/2026)
+  // Comunidade e conquistas (04/12/2026, SQL 006)
+  conquistasResgatadas ConquistaResgatada[]
+  personagensFavoritos PersonagemFavorito[]
+  comentarios          Comentario[]
+  denuncias            ComentarioDenuncia[]
+  amizadesEnviadas     Amizade[] @relation("AmizadeDe")
+  amizadesRecebidas    Amizade[] @relation("AmizadePara")
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -121,4 +128,83 @@ model PerfilPublico {
   createdAt DateTime @default(now())
 
   @@map("perfil_publico")
+}
+// ---------------------------------------------------------------------------
+// Comunidade e conquistas (04/12/2026). SQL em prisma/sql/006_comunidade.sql.
+// Tudo em tabelas novas: se o SQL faltar, só essas funções falham; o login continua.
+// ---------------------------------------------------------------------------
+
+// XP de uma conquista entra na conta só depois do "Receber XP" (uma linha por conquista recebida).
+model ConquistaResgatada {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conquistaId String // id da lista em src/lib/conquistas.ts
+  xp          Int
+  createdAt   DateTime @default(now())
+
+  @@id([userId, conquistaId])
+  @@map("conquista_resgatada")
+}
+
+// Personagens favoritos (id do personagem na AniList) e nota de 1 a 5 estrelas.
+model PersonagemFavorito {
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  personagemId Int
+  nome         String
+  imagem       String
+  favorito     Boolean  @default(false)
+  nota         Int? // 1 a 5 estrelas
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@id([userId, personagemId])
+  @@index([personagemId])
+  @@map("personagem_favorito")
+}
+
+// Comentários em obras (alvoTipo OBRA, id AniList da obra) e personagens (PERSONAGEM).
+model Comentario {
+  id        String               @id @default(cuid())
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alvoTipo  String // ANIME, MANGA, NOVEL ou PERSONAGEM (id da AniList em alvoId)
+  alvoId    Int
+  texto     String
+  spoiler   Boolean              @default(false)
+  oculto    Boolean              @default(false) // escondido por denúncias ou pela moderação
+  revisado  Boolean              @default(false) // a moderação já olhou (restaurado fica visível)
+  createdAt DateTime             @default(now())
+  denuncias ComentarioDenuncia[]
+
+  @@index([alvoTipo, alvoId, createdAt])
+  @@index([userId, createdAt])
+  @@map("comentario")
+}
+
+model ComentarioDenuncia {
+  comentarioId String
+  comentario   Comentario @relation(fields: [comentarioId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@id([comentarioId, userId])
+  @@map("comentario_denuncia")
+}
+
+// Amizade: PENDENTE até a outra pessoa aceitar (aí ACEITA). Recusar ou desfazer apaga a linha.
+model Amizade {
+  id        String   @id @default(cuid())
+  deId      String
+  de        User     @relation("AmizadeDe", fields: [deId], references: [id], onDelete: Cascade)
+  paraId    String
+  para      User     @relation("AmizadePara", fields: [paraId], references: [id], onDelete: Cascade)
+  status    String   @default("PENDENTE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([deId, paraId])
+  @@index([paraId, status])
+  @@map("amizade")
 }
