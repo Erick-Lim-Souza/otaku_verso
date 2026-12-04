@@ -18,6 +18,7 @@ type DadosPerfil = {
   raca: string | null;
   classe: string | null;
   foto: string | null;
+  moldura: string | null; // moldura animada do avatar (04/12/2026)
   xp: number;
   desde: Date;
 };
@@ -29,6 +30,7 @@ const EXEMPLO: DadosPerfil = {
   raca: "Elfo",
   classe: "Mago",
   foto: null,
+  moldura: null,
   xp: 40,
   desde: new Date(),
 };
@@ -48,6 +50,7 @@ export default async function Page(props: PageProps<"/perfil">) {
         raca: u.raca ?? null,
         classe: u.classe ?? null,
         foto: u.image ?? null,
+        moldura: u.moldura ?? null,
         // xp: u.xp ?? 0,
         xp: resumo?.xp ?? 0,
         desde: new Date(u.createdAt),
@@ -66,7 +69,8 @@ export default async function Page(props: PageProps<"/perfil">) {
         <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" />
         <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
           {/* Antes da foto: <span ...>{emblemaDaClasse(p.classe)}</span> (só o emblema) */}
-          <Avatar foto={p.foto} classe={p.classe} tamanho={112} className="border-2 border-neon shadow-[0_0_30px_rgba(0,255,136,0.25)]" />
+          {/* Antes das molduras: <Avatar foto={p.foto} classe={p.classe} tamanho={112} className="border-2 border-neon shadow-[0_0_30px_rgba(0,255,136,0.25)]" /> */}
+          <Avatar foto={p.foto} classe={p.classe} tamanho={112} moldura={p.moldura} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
             <h1 className="truncate font-display text-[56px] leading-none tracking-[0.03em]">{p.nick}</h1>

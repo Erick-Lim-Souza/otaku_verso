@@ -31,6 +31,7 @@ model User {
   genero        String?
   nascimento    String? // "AAAA-MM-DD", fica oculto; usado só para o filtro +18
   xp            Int       @default(0)
+  moldura       String? // moldura animada do avatar (lista em src/lib/molduras.ts); vazio = Neon
 
   // Preferências
   mostrarAdulto Boolean   @default(false)

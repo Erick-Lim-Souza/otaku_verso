@@ -168,3 +168,69 @@ dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .planeta-flutuar, .halo-girar { animation: none !important; }
 }
+
+/* ===========================================================================
+   Molduras animadas do avatar (04/12/2026). Lista em src/lib/molduras.ts,
+   desenho em src/components/conta/Avatar.tsx. --anel = espessura do anel.
+   =========================================================================== */
+.moldura { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px; }
+.moldura-anel {
+  position: absolute; inset: 0; border-radius: 9999px; padding: var(--anel, 3px);
+  background: #00ff88;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.moldura-miolo { position: absolute; inset: var(--anel, 3px); border-radius: 9999px; overflow: hidden; }
+.enfeite { position: absolute; pointer-events: none; line-height: 1; user-select: none; }
+
+@keyframes moldura-pulsar { 0%, 100% { box-shadow: 0 0 4px rgb(0 255 136 / 0.3); } 50% { box-shadow: 0 0 22px rgb(0 255 136 / 0.85); } }
+@keyframes moldura-cair { 0% { transform: translateY(-10%); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(120%); opacity: 0; } }
+@keyframes moldura-estourar { 0%, 60%, 100% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 90% { transform: scale(0.9); opacity: 0.6; } }
+@keyframes moldura-quicar { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-60%); } 55% { transform: translateY(-60%); } }
+@keyframes moldura-orelha { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-14deg); } 90% { transform: rotate(8deg); } }
+@keyframes moldura-escorrer { 0%, 40% { transform: translateY(0); opacity: 0; } 50% { opacity: 1; } 90% { transform: translateY(70%); opacity: 1; } 100% { transform: translateY(80%); opacity: 0; } }
+@keyframes moldura-subir { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-160%) scale(1.1); opacity: 0; } }
+@keyframes moldura-balancar { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* Clássicas */
+.moldura-pulsar { animation: moldura-pulsar 1.8s ease-in-out infinite; }
+.moldura-orbita { box-shadow: 0 0 10px rgb(0 255 136 / 0.35); }
+.moldura-galaxia .moldura-anel { background: conic-gradient(#7b5cff, #4fc3ff, #ff6ad5, #7b5cff); animation: girar 4s linear infinite; }
+.moldura-galaxia { box-shadow: 0 0 14px rgb(123 92 255 / 0.45); }
+.moldura-fogo .moldura-anel { background: conic-gradient(#ff3d00, #ffb300, #ff6d00, #ffd54f, #ff3d00); animation: girar 1.4s linear infinite; }
+.moldura-fogo { box-shadow: 0 0 16px rgb(255 109 0 / 0.55); }
+.moldura-gelo .moldura-anel { background: conic-gradient(#9fe8ff, #ffffff 12%, #4fc3ff 30%, #9fe8ff 60%, #e8fbff 75%, #9fe8ff); animation: girar 3s linear infinite; }
+.moldura-gelo { box-shadow: 0 0 12px rgb(159 232 255 / 0.45); }
+.moldura-dourado .moldura-anel { background: conic-gradient(#b8860b, #ffe680, #b8860b, #ffd166, #8a6508, #b8860b); animation: girar 5s linear infinite; }
+.moldura-dourado { box-shadow: 0 0 14px rgb(255 209 102 / 0.45); }
+.moldura-sakura .moldura-anel { background: repeating-conic-gradient(#ff9ec4 0 18deg, #ffd6e6 18deg 30deg); animation: girar 9s linear infinite; }
+/* Festivas */
+.moldura-natal .moldura-anel { background: repeating-conic-gradient(#e0213f 0 15deg, #ffffff 15deg 30deg); animation: girar 8s linear infinite; }
+.moldura-ano-novo .moldura-anel { background: conic-gradient(#ffd166, #e8e8f0, #ffd166, #c0c0d0, #ffd166); animation: girar 3s linear infinite; }
+.moldura-ano-novo { box-shadow: 0 0 14px rgb(255 209 102 / 0.4); }
+.moldura-carnaval .moldura-anel { background: conic-gradient(#ff3d7f, #ffd166, #00ff88, #4fc3ff, #b9a2ff, #ff3d7f); animation: girar 2s linear infinite; }
+.moldura-halloween .moldura-anel { background: repeating-conic-gradient(#ff7a00 0 30deg, #6a2fa0 30deg 60deg); animation: girar 6s linear infinite; }
+.moldura-festa-junina .moldura-anel { background: repeating-conic-gradient(#e0213f 0 20deg, #ffd166 20deg 40deg, #1f9e5a 40deg 60deg, #4fc3ff 60deg 80deg); }
+.moldura-copa .moldura-anel { background: conic-gradient(#009c3b, #ffdf00, #009c3b, #002776, #009c3b); animation: girar 4s linear infinite; }
+/* Engraçadas */
+.moldura-gatinho .moldura-anel { background: #ff9ec4; }
+.moldura-slime .moldura-anel { background: #00ff88; }
+.moldura-gota .moldura-anel { background: #4fc3ff; }
+.moldura-coracoes .moldura-anel { background: #ff6ad5; }
+.moldura-coracoes { box-shadow: 0 0 12px rgb(255 106 213 / 0.45); }
+
+/* Enfeites (fora do menu do topo) */
+.enfeite-orbita { inset: -12%; animation: girar 2.6s linear infinite; }
+.enfeite-orbita > i { position: absolute; top: 0; left: 50%; width: 14%; height: 14%; margin-left: -7%; border-radius: 9999px; background: #e8fff3; box-shadow: 0 0 8px #00ff88; }
+.enfeite-volta { inset: -14%; animation: girar 4s linear infinite; }
+.enfeite-volta > i { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-style: normal; }
+.enfeite-cair { top: -4%; animation: moldura-cair 2.6s linear infinite; }
+.enfeite-estourar { animation: moldura-estourar 2.4s ease-out infinite; }
+.enfeite-quicar { animation: moldura-quicar 0.9s ease-in-out infinite; }
+.enfeite-orelha { width: 28%; height: 30%; top: -14%; background: #ff9ec4; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform-origin: 50% 100%; animation: moldura-orelha 3.2s ease-in-out infinite; }
+.enfeite-orelha::after { content: ""; position: absolute; inset: 35% 25% 0; background: #ffd6e6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.enfeite-escorrer { animation: moldura-escorrer 3s ease-in infinite; }
+.enfeite-subir { bottom: 10%; animation: moldura-subir 2.4s ease-out infinite; }
+.enfeite-bandeirinhas { top: -16%; left: 8%; right: 8%; height: 24%; transform-origin: 50% 0; animation: moldura-balancar 2.4s ease-in-out infinite; }
+.enfeite-slime { inset: -10%; animation: girar 5s linear infinite; }
+.enfeite-slime > i { position: absolute; top: 0; left: 50%; width: 20%; height: 15%; margin-left: -10%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: #00ff88; box-shadow: inset -2px -2px 0 #00c46a; animation: moldura-quicar 0.6s ease-in-out infinite; }

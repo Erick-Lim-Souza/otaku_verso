@@ -44,7 +44,8 @@ export default async function Page() {
     <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-5 py-12 md:px-10">
       <h1 className="font-display text-[52px] leading-none tracking-[0.03em]">Configurações</h1>
       {!bancoConfigurado && <AvisoSemBanco />}
-      <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} />
+      {/* <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} /> antes da Aparência */}
+      <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} moldura={u?.moldura ?? null} bancoPronto={bancoConfigurado} />
       <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} />
     </main>
   );

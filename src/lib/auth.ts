@@ -33,6 +33,8 @@ export const auth = betterAuth({
       xp: { type: "number", required: false, defaultValue: 0, input: false }, // o usuário não pode mudar o próprio XP
       mostrarAdulto: { type: "boolean", required: false, defaultValue: false },
       idiomaTitulos: { type: "string", required: false, defaultValue: "romaji" },
+      // Moldura do avatar: salva só pela ação do servidor, que confere a lista (input: false)
+      moldura: { type: "string", required: false, input: false },
     },
     deleteUser: { enabled: true }, // "Excluir conta" nas configurações (pede a senha)
   },

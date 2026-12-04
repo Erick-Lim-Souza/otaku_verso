@@ -63,7 +63,8 @@ export default function MenuUsuario() {
         className="flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-3 text-[13px] font-bold transition hover:border-neon"
       >
         {/* Antes: <span ...>{emblemaDaClasse(u.classe)}</span> */}
-        <Avatar foto={u.image} classe={u.classe} tamanho={28} />
+        {/* <Avatar foto={u.image} classe={u.classe} tamanho={28} /> antes das molduras */}
+        <Avatar foto={u.image} classe={u.classe} tamanho={30} moldura={u.moldura ?? null} simples />
         <span className="max-w-[110px] truncate">{u.name}</span>
       </button>
       {aberto && (

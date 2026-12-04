@@ -1,18 +1,40 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "./Avatar";
 import { estiloBotao, estiloBotaoSecundario } from "./ui";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
+import { authClient } from "@/lib/auth-client";
+import { AVATARES, urlDoAvatar } from "@/lib/avatares";
+import { GRUPOS_MOLDURA, MOLDURAS, molduraValida, type GrupoMoldura } from "@/lib/molduras";
+import { escolherAvatar, escolherMoldura } from "@/app/acoes/aparencia";
 
 // Seção "Foto de perfil" das configurações: escolher, pré-visualizar, salvar e remover.
+// Desde 04/12/2026 virou "Aparência": também escolhe um dos 10 avatares do site e a moldura animada.
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 2 * 1024 * 1024;
 
-export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string | null; classe: string; bancoPronto: boolean }) {
+// export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string | null; classe: string; bancoPronto: boolean }) {
+export default function SecaoFoto({
+  foto,
+  classe,
+  moldura = null,
+  bancoPronto,
+}: {
+  foto: string | null;
+  classe: string;
+  moldura?: string | null;
+  bancoPronto: boolean;
+}) {
   const router = useRouter();
+  const { refetch } = authClient.useSession(); // atualiza o avatar do menu do topo depois de salvar
+  const [salvando, iniciar] = useTransition();
+  const [molduraAtual, setMolduraAtual] = useState(molduraValida(moldura));
+  const [molduraEscolhida, setMolduraEscolhida] = useState(molduraValida(moldura));
+  const [aba, setAba] = useState<GrupoMoldura>(MOLDURAS.find((m) => m.id === molduraValida(moldura))?.grupo ?? "Clássicas");
+  const [avatarEscolhido, setAvatarEscolhido] = useState<string | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const [atual, setAtual] = useState(foto);
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -46,6 +68,7 @@ export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string 
     setPrevia(null);
     setAviso({ tipo: "sucesso", titulo: "Foto atualizada!", mensagem: "Sua nova foto já aparece no perfil." });
     router.refresh();
+    refetch();
   }
 
   function remover() {
@@ -61,13 +84,43 @@ export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string 
         if (!r || !r.ok) return setAviso({ tipo: "erro", titulo: "Não deu certo", mensagem: "Tente de novo em instantes." });
         setAtual(null);
         router.refresh();
+        refetch();
       },
     });
   }
 
+  function usarAvatar() {
+    if (!avatarEscolhido) return;
+    iniciar(async () => {
+      const r = await escolherAvatar(avatarEscolhido).catch(() => null);
+      if (!r || !r.ok) return setAviso({ tipo: "erro", titulo: "Não deu certo", mensagem: r && !r.ok ? r.erro : "Tente de novo em instantes." });
+      setAtual(urlDoAvatar(avatarEscolhido as (typeof AVATARES)[number]["id"]));
+      setAvatarEscolhido(null);
+      setAviso({ tipo: "sucesso", titulo: "Avatar atualizado!", mensagem: "Seu novo avatar já aparece no perfil e no menu." });
+      router.refresh();
+      refetch();
+    });
+  }
+
+  function usarMoldura() {
+    iniciar(async () => {
+      const r = await escolherMoldura(molduraEscolhida).catch(() => null);
+      if (!r || !r.ok) return setAviso({ tipo: "erro", titulo: "Não deu certo", mensagem: r && !r.ok ? r.erro : "Tente de novo em instantes." });
+      setMolduraAtual(molduraEscolhida);
+      setAviso({ tipo: "sucesso", titulo: "Moldura salva!", mensagem: "Ela já aparece no seu perfil." });
+      router.refresh();
+      refetch();
+    });
+  }
+
+  // Prévia: o avatar que vai ficar (escolhido agora ou o atual) dentro da moldura escolhida
+  const fotoPrevia = avatarEscolhido ? `/avatares/${avatarEscolhido}.svg` : atual;
+
   return (
     <section className="rounded-2xl border border-borda bg-painel p-6 md:p-7">
-      <h2 className="font-display text-[28px] leading-none tracking-[0.04em]">Foto de perfil</h2>
+      {/* Antes: <h2 ...>Foto de perfil</h2> */}
+      <h2 className="font-display text-[28px] leading-none tracking-[0.04em]">Aparência</h2>
+      <h3 className="mt-4 text-sm font-extrabold tracking-[0.06em] text-texto">SUA FOTO</h3>
       <p className="mt-1.5 text-sm text-suave">JPG, PNG ou WEBP, até 2 MB. Sem foto, o avatar é o emblema da sua classe.</p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
         {previa ? (
@@ -75,7 +128,8 @@ export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string 
           // eslint-disable-next-line @next/next/no-img-element
           <img src={previa} alt="Prévia da nova foto" className="h-24 w-24 rounded-full border-2 border-neon object-cover" />
         ) : (
-          <Avatar foto={atual} classe={classe} tamanho={96} className="border-2 border-neon" />
+          // antes: <Avatar foto={atual} classe={classe} tamanho={96} className="border-2 border-neon" />
+          <Avatar foto={atual} classe={classe} tamanho={96} moldura={molduraAtual} />
         )}
         <div className="flex flex-wrap gap-3">
           <input ref={entrada} type="file" accept={TIPOS.join(",")} className="sr-only" onChange={escolher} tabIndex={-1} />
@@ -110,7 +164,100 @@ export default function SecaoFoto({ foto, classe, bancoPronto }: { foto: string 
           )}
         </div>
       </div>
-      {enviando && <CarregandoTela texto="Enviando…" />}
+      {/* Avatares do OtakuVerso */}
+      <div className="mt-8 border-t border-borda pt-6">
+        <h3 className="text-sm font-extrabold tracking-[0.06em] text-texto">OU ESCOLHA UM AVATAR DO OTAKUVERSO</h3>
+        <p className="mt-1.5 text-sm text-suave">Personagens originais, criados para o site. Ao escolher um, a foto enviada é apagada.</p>
+        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-3">
+          {AVATARES.map((a) => {
+            const marcado = avatarEscolhido === a.id || (!avatarEscolhido && atual === urlDoAvatar(a.id));
+            return (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setAvatarEscolhido(a.id)}
+                disabled={!bancoPronto}
+                aria-pressed={marcado}
+                className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
+                  marcado ? "border-neon bg-neon/10 text-neon" : "border-borda text-suave"
+                }`}
+              >
+                <Avatar foto={urlDoAvatar(a.id)} tamanho={56} />
+                {a.nome}
+              </button>
+            );
+          })}
+        </div>
+        {avatarEscolhido && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" className={estiloBotao} onClick={usarAvatar} disabled={!bancoPronto || salvando}>
+              Usar este avatar
+            </button>
+            <button type="button" className={estiloBotaoSecundario} onClick={() => setAvatarEscolhido(null)}>
+              Cancelar
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Molduras animadas */}
+      <div className="mt-8 border-t border-borda pt-6">
+        <h3 className="text-sm font-extrabold tracking-[0.06em] text-texto">MOLDURA DO AVATAR</h3>
+        <p className="mt-1.5 text-sm text-suave">Ela aparece no seu perfil. No menu do topo aparece só o anel colorido.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-8">
+          <div className="grid h-[150px] w-[150px] shrink-0 place-items-center">
+            <Avatar foto={fotoPrevia} classe={classe} tamanho={104} moldura={molduraEscolhida} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div role="tablist" className="flex flex-wrap gap-2">
+              {GRUPOS_MOLDURA.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  role="tab"
+                  aria-selected={aba === g}
+                  onClick={() => setAba(g)}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    aba === g ? "border-neon bg-neon text-neon-escuro" : "border-borda text-suave hover:border-neon hover:text-neon"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-3">
+              {MOLDURAS.filter((m) => m.grupo === aba).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMolduraEscolhida(m.id)}
+                  disabled={!bancoPronto}
+                  aria-pressed={molduraEscolhida === m.id}
+                  className={`flex flex-col items-center gap-2 rounded-xl border px-2 pb-2 pt-3 text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
+                    molduraEscolhida === m.id ? "border-neon bg-neon/10 text-neon" : "border-borda text-suave"
+                  }`}
+                >
+                  <Avatar foto={fotoPrevia} classe={classe} tamanho={48} moldura={m.id} />
+                  {m.nome}
+                </button>
+              ))}
+            </div>
+            {molduraEscolhida !== molduraAtual && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button type="button" className={estiloBotao} onClick={usarMoldura} disabled={!bancoPronto || salvando}>
+                  Usar esta moldura
+                </button>
+                <button type="button" className={estiloBotaoSecundario} onClick={() => setMolduraEscolhida(molduraAtual)}>
+                  Cancelar
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {(enviando || salvando) && <CarregandoTela texto={enviando ? "Enviando…" : "Salvando…"} />}
+      {/* antes: {enviando && <CarregandoTela texto="Enviando…" />} */}
       <ModalAviso aviso={aviso} aoFechar={() => setAviso(null)} />
     </section>
   );
