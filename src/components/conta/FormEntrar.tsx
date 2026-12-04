@@ -8,6 +8,7 @@ import { authClient, mensagemDeErro } from "@/lib/auth-client";
 import { Campo, estiloBotao } from "./ui";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
 import ModalAviso from "@/components/ui/ModalAviso";
+import { RECEM_ENTROU } from "@/lib/janelas";
 
 export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: boolean; voltarPara: string }) {
   const router = useRouter();
@@ -25,6 +26,12 @@ export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: b
     if (error) {
       setErro(mensagemDeErro(error));
       return;
+    }
+    // Marca para a janela "Bem-vindo de volta" aparecer na próxima tela (04/12/2026)
+    try {
+      sessionStorage.setItem(RECEM_ENTROU, "1");
+    } catch {
+      /* sem sessionStorage: entra sem a janela */
     }
     router.push(voltarPara);
     router.refresh();

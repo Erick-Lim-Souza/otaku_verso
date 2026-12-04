@@ -6,6 +6,8 @@ import AvisoCookies from "@/components/layout/AvisoCookies";
 import BoasVindas from "@/components/layout/BoasVindas";
 import BarraInferior from "@/components/layout/BarraInferior";
 import RegistrarPWA from "@/components/pwa/RegistrarPWA";
+import ConviteInstalar from "@/components/pwa/ConviteInstalar";
+import JanelasDaConta from "@/components/conta/JanelasDaConta";
 import { OG_BASE, SITE_DESCRICAO, SITE_NOME, SITE_TITULO, SITE_URL } from "@/lib/site";
 // SITE_TITULO também é usado na home (src/app/page.tsx).
 import "./globals.css";
@@ -56,6 +58,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <AvisoCookies />
         <BarraInferior />
         <RegistrarPWA />
+        {/* Janelas animadas (04/12/2026): convite para instalar, bem-vindo de volta e volte logo */}
+        <ConviteInstalar />
+        <JanelasDaConta />
       </body>
     </html>
   );

@@ -11,7 +11,7 @@ import { XP } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
 import BarraNivel from "@/components/jogador/BarraNivel";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
-import { avaliarConquistas } from "@/lib/conquistas";
+import { avaliarConquistas, mensagemConvite } from "@/lib/conquistas";
 import { perfilEhPublico } from "@/lib/jogador-publico";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false, follow: false } };
@@ -150,7 +150,7 @@ export default async function Page(props: PageProps<"/perfil">) {
             </p>
           </div>
           {publico ? (
-            <BotaoCopiarLink caminho={`/jogador/${u.id}`} />
+            <BotaoCopiarLink caminho={`/jogador/${u.id}`} mensagem={mensagemConvite(p.nick, n.nivel, liberadas.length)} />
           ) : (
             <Link href="/configuracoes#perfil-publico" className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon">
               Ligar em Configurações

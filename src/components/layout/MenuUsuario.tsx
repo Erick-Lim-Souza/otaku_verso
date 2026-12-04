@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 // import { emblemaDaClasse } from "@/lib/jogador"; // antes da foto de perfil
 import Avatar from "@/components/conta/Avatar";
+import { SAIU_DA_CONTA } from "@/lib/janelas";
 
 // Canto do cabeçalho: "Entrar" para visitantes; avatar com menu para quem está logado.
 // Roda no navegador para o cabeçalho não deixar todas as páginas dinâmicas.
@@ -49,7 +50,9 @@ export default function MenuUsuario() {
   const u = sessao.user;
   async function sair() {
     setAberto(false);
+    const nick = u.name; // guardado antes de sair, para a janela "Volte logo" (04/12/2026)
     await authClient.signOut();
+    window.dispatchEvent(new CustomEvent(SAIU_DA_CONTA, { detail: nick }));
     router.push("/");
     router.refresh();
   }

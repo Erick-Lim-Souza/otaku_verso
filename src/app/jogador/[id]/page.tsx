@@ -12,11 +12,29 @@ import { nivelDoXp } from "@/lib/jogador";
 import { jogadorPorId, listaPublica, perfilEhPublico } from "@/lib/jogador-publico";
 import { COR_STATUS, nomeStatus } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
+import { OG_BASE } from "@/lib/site";
 
 // Perfil público de um jogador (04/12/2026). Só abre se o dono ligou "Deixar meu perfil público"
 // em Configurações; o próprio dono sempre vê, com um aviso quando ainda está privado.
 // Fora do Google: é a página de uma pessoa, não precisa aparecer em buscas.
-export const metadata: Metadata = { title: "Jogador", robots: { index: false, follow: false } };
+// export const metadata: Metadata = { title: "Jogador", robots: { index: false, follow: false } };
+// Desde 04/12/2026: título e descrição convidativos na prévia do link (WhatsApp, Discord...).
+// Perfil privado ou inexistente continua com o título genérico (não revela nada).
+export async function generateMetadata(props: PageProps<"/jogador/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  const [jogador, publico] = await Promise.all([jogadorPorId(id), perfilEhPublico(id)]);
+  if (!jogador || !publico) return { title: "Jogador", robots: { index: false, follow: false } };
+  const { nivel } = nivelDoXp((await resumoDaLista(id)).xp);
+  const titulo = `${jogador.name} · Nível ${nivel} no OtakuVerso`;
+  const descricao = `Veja a lista e as conquistas de ${jogador.name} e crie o seu jogador também.`;
+  return {
+    title: { absolute: titulo },
+    description: descricao,
+    robots: { index: false, follow: false },
+    openGraph: { ...OG_BASE, title: titulo, description: descricao, url: `/jogador/${id}` },
+    twitter: { card: "summary_large_image", title: titulo, description: descricao },
+  };
+}
 
 const SECOES = [
   { tipo: "ANIME", rotulo: "Animes" },

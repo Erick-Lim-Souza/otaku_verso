@@ -59,3 +59,9 @@ export function avaliarConquistas(e: Estatisticas): ConquistaAvaliada[] {
   });
   return [...lista.filter((c) => c.liberada), ...lista.filter((c) => !c.liberada)];
 }
+
+/** Texto que vai junto do link ao compartilhar o perfil público (04/12/2026). O link entra no fim. */
+export function mensagemConvite(nick: string, nivel: number, conquistas: number) {
+  const c = conquistas === 1 ? "1 conquista" : `${conquistas} conquistas`;
+  return `Olha meu perfil no OtakuVerso! 🪐 Sou ${nick}, nível ${nivel}, com ${c}. Vem ver minha lista de animes, mangás e light novels e cria o seu jogador também:`;
+}

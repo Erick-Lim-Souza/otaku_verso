@@ -6,7 +6,18 @@ import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
 import { estiloBotaoSecundario } from "./ui";
 
 // Configurações > Perfil público (04/12/2026). Começa desligado: só quem ligar aparece para os outros.
-export default function SecaoPerfilPublico({ userId, publico, bancoPronto }: { userId: string; publico: boolean; bancoPronto: boolean }) {
+export default function SecaoPerfilPublico({
+  userId,
+  publico,
+  bancoPronto,
+  mensagem,
+}: {
+  userId: string;
+  publico: boolean;
+  bancoPronto: boolean;
+  /** Convite que vai junto do link ao compartilhar (04/12/2026) */
+  mensagem?: string;
+}) {
   const [ligado, setLigado] = useState(publico);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, iniciar] = useTransition();
@@ -45,7 +56,7 @@ export default function SecaoPerfilPublico({ userId, publico, bancoPronto }: { u
       </label>
       {erro && <p className="mt-2 text-sm text-red-300">{erro}</p>}
       <div className="mt-4 flex flex-wrap gap-3">
-        {ligado && <BotaoCopiarLink caminho={link} />}
+        {ligado && <BotaoCopiarLink caminho={link} mensagem={mensagem} />}
         <a href={link} className={estiloBotaoSecundario}>
           {ligado ? "Ver meu perfil público" : "Ver como fica"}
         </a>

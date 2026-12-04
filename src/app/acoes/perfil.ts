@@ -4,6 +4,9 @@
 import { revalidatePath } from "next/cache";
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { avaliarConquistas } from "@/lib/conquistas";
+import { nivelDoXp } from "@/lib/jogador";
+import { resumoDaLista } from "@/lib/lista-servidor";
 
 type Resultado = { ok: true } | { ok: false; erro: string };
 
@@ -25,4 +28,13 @@ export async function definirPerfilPublico(publico: boolean): Promise<Resultado>
   revalidatePath("/configuracoes");
   revalidatePath(`/jogador/${userId}`);
   return { ok: true };
+}
+
+/** Nível, XP e conquistas do jogador logado: usado pelas janelas "Bem-vindo de volta" e pelo compartilhar. */
+export async function meuResumo(): Promise<{ nivel: number; xp: number; conquistas: number } | null> {
+  const sessao = await sessaoAtual();
+  if (!sessao) return null;
+  const r = await resumoDaLista(sessao.user.id);
+  const conquistas = avaliarConquistas({ ...r }).filter((c) => c.liberada).length;
+  return { nivel: nivelDoXp(r.xp).nivel, xp: r.xp, conquistas };
 }
