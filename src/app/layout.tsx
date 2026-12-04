@@ -3,6 +3,7 @@ import { Bebas_Neue, Nunito_Sans } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AvisoCookies from "@/components/layout/AvisoCookies";
+import BoasVindas from "@/components/layout/BoasVindas";
 import { OG_BASE, SITE_DESCRICAO, SITE_NOME, SITE_TITULO, SITE_URL } from "@/lib/site";
 // SITE_TITULO também é usado na home (src/app/page.tsx).
 import "./globals.css";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         {children}
         <Footer />
+        <BoasVindas />
         <AvisoCookies />
       </body>
     </html>

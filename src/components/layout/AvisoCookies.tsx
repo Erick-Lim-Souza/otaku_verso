@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Planeta } from "./Logo";
+import { BOAS_VINDAS_FECHADA, boasVindasVista } from "./BoasVindas";
 
 // Aviso de cookies (04/12/2026). É só informativo: o OtakuVerso usa apenas o cookie
 // essencial do login, que não precisa de consentimento. Por isso há só o botão "Entendi".
@@ -11,12 +12,23 @@ const CHAVE = "otakuverso:aviso-cookies";
 const VERSAO = "1"; // trocar o número faz o aviso aparecer de novo para todos
 
 const ouvintes = new Set<() => void>();
+// Antes da janela de boas-vindas:
+// function assinar(aviso: () => void) {
+//   ouvintes.add(aviso);
+//   return () => ouvintes.delete(aviso);
+// }
+// Agora também escuta o fechamento da janela de boas-vindas (o aviso só aparece depois dela).
 function assinar(aviso: () => void) {
   ouvintes.add(aviso);
-  return () => ouvintes.delete(aviso);
+  window.addEventListener(BOAS_VINDAS_FECHADA, aviso);
+  return () => {
+    ouvintes.delete(aviso);
+    window.removeEventListener(BOAS_VINDAS_FECHADA, aviso);
+  };
 }
 function jaViu() {
   try {
+    if (!boasVindasVista()) return true; // espera a janela de boas-vindas fechar
     return localStorage.getItem(CHAVE) === VERSAO;
   } catch {
     return true; // navegador sem localStorage: não insiste no aviso

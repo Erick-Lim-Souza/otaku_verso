@@ -2,7 +2,9 @@
 // pequena lua dá voltas no anel. Quem pediu "menos movimento" no sistema vê tudo parado
 // (regras em globals.css: .planeta-pulso e .planeta-lua).
 
-export function PlanetaAnimado({ tamanho = 96 }: { tamanho?: number }) {
+// export function PlanetaAnimado({ tamanho = 96 }: { tamanho?: number }) { // antes da janela de boas-vindas
+// "fundo" = cor atrás do planeta (corta o anel da frente); muda quando ele fica dentro de uma caixa
+export function PlanetaAnimado({ tamanho = 96, fundo = "#0a0f0c" }: { tamanho?: number; fundo?: string }) {
   // Mesma órbita do anel da logo (elipse 28 x 9, inclinada -20°)
   const orbita = "M-28 0 A28 9 0 1 1 28 0 A28 9 0 1 1 -28 0";
   return (
@@ -10,7 +12,8 @@ export function PlanetaAnimado({ tamanho = 96 }: { tamanho?: number }) {
       <g transform="rotate(-20)">
         <path d="M-28 0 A28 9 0 0 1 28 0" fill="none" stroke="#00ff88" strokeWidth="3" opacity="0.55" />
         <circle r="17" fill="#00ff88" />
-        <path d="M-28 0 A28 9 0 0 0 28 0" fill="none" stroke="#0a0f0c" strokeWidth="8" />
+        {/* antes: stroke="#0a0f0c" */}
+        <path d="M-28 0 A28 9 0 0 0 28 0" fill="none" stroke={fundo} strokeWidth="8" />
         <path d="M-28 0 A28 9 0 0 0 28 0" fill="none" stroke="#00ff88" strokeWidth="3" />
         <circle r="3.2" fill="#e8fff3" className="planeta-lua">
           <animateMotion dur="1.6s" repeatCount="indefinite" path={orbita} />

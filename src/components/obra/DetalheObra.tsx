@@ -4,6 +4,7 @@ import Link from "next/link";
 import AparecerAoRolar from "@/components/ui/AparecerAoRolar";
 import EpisodiosAnime from "./EpisodiosAnime";
 import BotaoLista from "./BotaoLista";
+import NotaOtakuverso from "./NotaOtakuverso";
 import { tipoDaObra, type ItemDaLista } from "@/lib/lista";
 import { formato, generos, limparSinopse, nota, rotaDaMidia } from "@/lib/apis/anilist";
 import { linkBibliotecaIsekai } from "@/lib/parceiros";
@@ -35,10 +36,12 @@ export default function DetalheObra({
   obra,
   naLista = null,
   logado = false,
+  notaOV = { media: null, total: 0 },
 }: {
   obra: Obra;
   naLista?: ItemDaLista | null;
   logado?: boolean;
+  notaOV?: { media: number | null; total: number };
 }) {
   const ehAnime = obra.type === "ANIME";
   const n = nota(obra.averageScore);
@@ -117,10 +120,18 @@ export default function DetalheObra({
             </p>
 
             <div className="mt-1.5 flex flex-wrap items-center gap-6">
+              {/* Antes da Nota OtakuVerso (04/12/2026), só a nota da AniList, em destaque:
               {n && (
                 <div>
                   <span className="font-display text-[40px] text-estrela">★ {n}</span>
                   <span className="text-xs text-apagado"> nota média</span>
+                </div>
+              )} */}
+              <NotaOtakuverso media={notaOV.media} total={notaOV.total} logado={logado} voltar={rotaDaMidia(obra)} />
+              {n && (
+                <div className="opacity-70">
+                  <span className="font-display text-2xl text-estrela">★ {n.replace(".", ",")}</span>
+                  <span className="text-xs text-apagado"> AniList</span>
                 </div>
               )}
               {(rankNota || rankPop) && (

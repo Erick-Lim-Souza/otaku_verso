@@ -15,6 +15,17 @@ export async function itensDaLista(userId: string, tipo: TipoLista) {
   return prisma.itemLista.findMany({ where: { userId, tipo }, orderBy: { updatedAt: "desc" } });
 }
 
+/** Nota OtakuVerso: média das notas (1 a 10) que os jogadores deram à obra, e quantas notas há. */
+export async function notaOtakuverso(mediaId: number): Promise<{ media: number | null; total: number }> {
+  if (!bancoConfigurado) return { media: null, total: 0 };
+  const r = await prisma.itemLista.aggregate({
+    where: { mediaId, nota: { not: null } },
+    _avg: { nota: true },
+    _count: { nota: true },
+  });
+  return { media: r._avg.nota, total: r._count.nota };
+}
+
 /** Contagens por tipo e por status, mais o XP calculado. */
 export async function resumoDaLista(userId: string) {
   const vazio = { ANIME: 0, MANGA: 0, NOVEL: 0 } as Record<TipoLista, number>;

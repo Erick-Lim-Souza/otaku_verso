@@ -157,3 +157,14 @@ dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
   .aparecer[data-aparecer="esperando"], .aparecer.cascata[data-aparecer="esperando"] > * { opacity: 1 !important; transform: none !important; }
   .planeta-lua { display: none; }
 }
+
+/* Janela de boas-vindas (04/12/2026): o planeta flutua sem parar e um halo tracejado gira em volta */
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.planeta-flutuar { display: block; animation: flutuar 3.2s ease-in-out infinite; }
+.halo-girar { animation: girar 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .planeta-flutuar, .halo-girar { animation: none !important; }
+}

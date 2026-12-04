@@ -7,7 +7,8 @@ import { limparSinopse, rotaDaMidia } from "@/lib/apis/anilist";
 import { jsonLd, OG_BASE, resumir, SITE_URL } from "@/lib/site";
 import { sessaoAtual } from "@/lib/auth";
 import type { ItemDaLista } from "@/lib/lista";
-import { itemDaObra } from "@/lib/lista-servidor";
+// import { itemDaObra } from "@/lib/lista-servidor"; // antes da Nota OtakuVerso
+import { itemDaObra, notaOtakuverso } from "@/lib/lista-servidor";
 
 // Lógica comum das rotas /anime/[id], /manga/[id] e /novel/[id].
 
@@ -74,12 +75,21 @@ export async function PaginaObra({ id, tipo }: { id: string; tipo: Tipo }) {
     }
   }
 
+  // Nota OtakuVerso: média das notas dos jogadores (a nota da AniList continua à parte)
+  let notaOV: { media: number | null; total: number } = { media: null, total: 0 };
+  try {
+    notaOV = await notaOtakuverso(obra.id);
+  } catch (erro) {
+    console.error("Falha ao calcular a Nota OtakuVerso:", erro);
+  }
+
   // return <DetalheObra obra={obra} />; // antes dos dados estruturados
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(dadosEstruturados(obra))} />
       {/* <DetalheObra obra={obra} /> antes da Minha Lista */}
-      <DetalheObra obra={obra} naLista={naLista} logado={!!sessao} />
+      {/* <DetalheObra obra={obra} naLista={naLista} logado={!!sessao} /> antes da Nota OtakuVerso */}
+      <DetalheObra obra={obra} naLista={naLista} logado={!!sessao} notaOV={notaOV} />
     </>
   );
 }
