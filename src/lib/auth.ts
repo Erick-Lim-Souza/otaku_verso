@@ -9,6 +9,10 @@ import { bancoConfigurado, prisma } from "./db";
 // Os campos do jogador ficam na tabela "user" (veja prisma/schema.prisma).
 export const auth = betterAuth({
   appName: "OtakuVerso",
+  // Sem BETTER_AUTH_SECRET o Better Auth dá erro ao iniciar em produção (ex.: na Vercel antes
+  // do Supabase). O valor provisório nunca é usado: sem a chave, bancoConfigurado é false e
+  // a rota /api/auth e as páginas de conta não chegam a usar o login.
+  secret: process.env.BETTER_AUTH_SECRET || "provisorio-sem-banco-configurado",
   // Em desenvolvimento, aceita login também quando o site é aberto pelo IP da rede (ex.: celular).
   trustedOrigins:
     process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000", "http://192.168.1.101:3000"],
@@ -43,9 +47,13 @@ export type Sessao = typeof auth.$Infer.Session;
 
 /** Sessão do usuário logado nas páginas do servidor; null se não houver login ou banco. */
 export async function sessaoAtual(): Promise<Sessao | null> {
+  // Lê os cabeçalhos sempre (mesmo sem banco), para as páginas de conta nunca virarem
+  // páginas estáticas no build. Antes, sem banco, /cadastro e /configuracoes saíam estáticas.
+  const cabecalhos = await headers();
   if (!bancoConfigurado) return null;
   try {
-    return await auth.api.getSession({ headers: await headers() });
+    // return await auth.api.getSession({ headers: await headers() });
+    return await auth.api.getSession({ headers: cabecalhos });
   } catch (erro) {
     console.error("Falha ao ler a sessão:", erro);
     return null;
