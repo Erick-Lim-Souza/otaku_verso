@@ -17,3 +17,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .vercel
+
+# cliente do Prisma (gerado por "npx prisma generate")
+/src/generated/

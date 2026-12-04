@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import AvisoSemBanco from "@/components/conta/AvisoSemBanco";
+import FormConfiguracoes, { type DadosConfig } from "@/components/conta/FormConfiguracoes";
+import { sessaoAtual } from "@/lib/auth";
+import { bancoConfigurado } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Configurações", robots: { index: false, follow: false } };
+
+// Dados de exemplo, só para ver a tela enquanto o banco não está configurado.
+const EXEMPLO: DadosConfig = {
+  nick: "Viajante",
+  email: "voce@email.com",
+  universo: "Isekai",
+  raca: "Elfo",
+  classe: "Mago",
+  genero: "",
+  nascimento: "2000-01-01",
+  mostrarAdulto: false,
+  idiomaTitulos: "romaji",
+};
+
+export default async function Page() {
+  const sessao = await sessaoAtual();
+  if (bancoConfigurado && !sessao) redirect("/entrar?voltar=/configuracoes");
+
+  const u = sessao?.user;
+  const inicial: DadosConfig = u
+    ? {
+        nick: u.name,
+        email: u.email,
+        universo: u.universo ?? "",
+        raca: u.raca ?? "",
+        classe: u.classe ?? "",
+        genero: u.genero ?? "",
+        nascimento: u.nascimento ?? "",
+        mostrarAdulto: u.mostrarAdulto ?? false,
+        idiomaTitulos: u.idiomaTitulos ?? "romaji",
+      }
+    : EXEMPLO;
+
+  return (
+    <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-5 py-12 md:px-10">
+      <h1 className="font-display text-[52px] leading-none tracking-[0.03em]">Configurações</h1>
+      {!bancoConfigurado && <AvisoSemBanco />}
+      <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} />
+    </main>
+  );
+}

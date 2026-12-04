@@ -1,0 +1,61 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient, mensagemDeErro } from "@/lib/auth-client";
+import { Campo, estiloBotao, Mensagem } from "./ui";
+
+export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: boolean; voltarPara: string }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function entrar(e: React.FormEvent) {
+    e.preventDefault();
+    setErro(null);
+    setEnviando(true);
+    const { error } = await authClient.signIn.email({ email: email.trim(), password: senha });
+    setEnviando(false);
+    if (error) {
+      setErro(mensagemDeErro(error));
+      return;
+    }
+    router.push(voltarPara);
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={entrar} className="flex flex-col gap-4">
+      <Campo
+        rotulo="E-MAIL"
+        type="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="voce@email.com"
+      />
+      <Campo
+        rotulo="SENHA"
+        type="password"
+        autoComplete="current-password"
+        required
+        value={senha}
+        onChange={(e) => setSenha(e.target.value)}
+      />
+      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      <button type="submit" className={`${estiloBotao} mt-1 w-full`} disabled={enviando || !bancoPronto}>
+        {enviando ? "Entrando…" : "Entrar"}
+      </button>
+      <p className="text-center text-sm text-suave">
+        Ainda não tem conta?{" "}
+        <Link href="/cadastro" className="font-bold text-neon hover:text-neon-claro">
+          Crie seu jogador
+        </Link>
+      </p>
+    </form>
+  );
+}

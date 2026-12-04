@@ -1,0 +1,86 @@
+// Banco do OtakuVerso (PostgreSQL no Supabase), acessado pelo Prisma 7.
+// As tabelas user, session, account e verification seguem o formato do Better Auth.
+// Os campos do "jogador" (nick, universo, raça, classe...) ficam na própria tabela user.
+// O endereço do banco fica em prisma.config.ts (variáveis do .env.local), não aqui.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String // nick do jogador (o Better Auth chama de "name")
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  // Jogador (cadastro gamificado)
+  universo      String?
+  raca          String?
+  classe        String?
+  genero        String?
+  nascimento    String? // "AAAA-MM-DD", fica oculto; usado só para o filtro +18
+  xp            Int       @default(0)
+
+  // Preferências
+  mostrarAdulto Boolean   @default(false)
+  idiomaTitulos String    @default("romaji")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // senha criptografada (nunca em texto puro)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}

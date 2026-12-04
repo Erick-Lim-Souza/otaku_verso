@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import SeletorFormato, { BotoesFormato } from "./SeletorFormato";
 import Logo from "./Logo";
+import MenuUsuario from "./MenuUsuario";
 
 // Etapa 1 (links ainda sem destino):
 // const formatos = ["Animes", "Mangás", "Light Novels"];
@@ -68,7 +69,9 @@ export default function Header() {
           </div>
         </form>
 
-        <span className="ml-auto shrink-0 rounded-full border border-borda px-4 py-2 text-[13px] font-bold text-texto sm:ml-0">Entrar</span>
+        {/* Antes das telas de conta (botão sem destino):
+        <span className="ml-auto shrink-0 rounded-full border border-borda px-4 py-2 text-[13px] font-bold text-texto sm:ml-0">Entrar</span> */}
+        <MenuUsuario />
       </div>
 
       <nav aria-label="Principal" className="mx-auto max-w-[1440px] px-5 md:px-10">
