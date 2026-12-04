@@ -22,6 +22,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  lista         ItemLista[]
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -83,4 +84,28 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// Minha Lista (04/12/2026): uma linha por obra na lista de cada usuário.
+// Título, capa e total de episódios/capítulos ficam guardados para a página /minha-lista
+// abrir rápido, sem consultar a AniList obra por obra.
+model ItemLista {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId   Int // id da obra na AniList
+  tipo      String // ANIME, MANGA ou NOVEL
+  titulo    String
+  capa      String
+  formato   String?
+  total     Int? // episódios (anime) ou capítulos (mangá/novel), se a AniList informar
+  status    String // ATUAL, COMPLETO, PLANEJADO, PAUSADO ou ABANDONADO
+  nota      Int? // 1 a 10
+  progresso Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, mediaId])
+  @@index([userId, tipo])
+  @@map("lista_item")
 }

@@ -37,8 +37,11 @@ export function Planeta({ tamanho = 40, fundo = "#0a0f0c" }: { tamanho?: number;
 export default function Logo({ tamanho = "normal" }: { tamanho?: "normal" | "grande" }) {
   const grande = tamanho === "grande";
   return (
-    <Link href="/" className="group flex shrink-0 items-center" aria-label="OtakuVerso, página inicial">
-      <span className="transition-transform duration-300 group-hover:rotate-12">
+    // antes: className="group flex shrink-0 items-center"
+    <Link href="/" className="logo-link group flex shrink-0 items-center" aria-label="OtakuVerso, página inicial">
+      {/* Antes das animações: <span className="transition-transform duration-300 group-hover:rotate-12"> */}
+      {/* Agora o planeta dá uma volta inteira ao passar o mouse (classe logo-link no globals.css). */}
+      <span className="planeta-logo">
         <Planeta tamanho={grande ? 52 : 40} />
       </span>
       <span

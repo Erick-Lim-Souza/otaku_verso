@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import AparecerAoRolar from "@/components/ui/AparecerAoRolar";
 import EpisodiosAnime from "./EpisodiosAnime";
+import BotaoLista from "./BotaoLista";
+import { tipoDaObra, type ItemDaLista } from "@/lib/lista";
 import { formato, generos, limparSinopse, nota, rotaDaMidia } from "@/lib/apis/anilist";
 import { linkBibliotecaIsekai } from "@/lib/parceiros";
 import { dataBR, FONTE, PAPEL, RELACAO, STATUS, TEMPORADA, type Obra, type ObraRelacionada } from "@/lib/apis/anilist-detalhe";
@@ -11,12 +14,13 @@ const caixa = "rounded-2xl border border-borda bg-painel p-5";
 
 function CardRelacionado({ obra, rotulo }: { obra: ObraRelacionada; rotulo: string }) {
   return (
+    // Antes das animações: className="block overflow-hidden ... transition hover:border-neon/60", div sem overflow-hidden e capa "object-cover"
     <Link
       href={rotaDaMidia(obra)}
-      className="block overflow-hidden rounded-[14px] border border-borda bg-painel transition hover:border-neon/60"
+      className="card-obra block overflow-hidden rounded-[14px] border border-borda bg-painel"
     >
-      <div className="relative aspect-[2/3]" style={{ backgroundColor: obra.coverImage.color ?? "#173A2A" }}>
-        <Image src={obra.coverImage.large} alt={`Capa de ${obra.title.userPreferred}`} fill sizes="160px" className="object-cover" />
+      <div className="relative aspect-[2/3] overflow-hidden" style={{ backgroundColor: obra.coverImage.color ?? "#173A2A" }}>
+        <Image src={obra.coverImage.large} alt={`Capa de ${obra.title.userPreferred}`} fill sizes="160px" className="card-obra-capa object-cover" />
       </div>
       <div className="px-3 py-2.5">
         <p className="truncate font-display text-lg">{obra.title.userPreferred}</p>
@@ -26,7 +30,16 @@ function CardRelacionado({ obra, rotulo }: { obra: ObraRelacionada; rotulo: stri
   );
 }
 
-export default function DetalheObra({ obra }: { obra: Obra }) {
+// export default function DetalheObra({ obra }: { obra: Obra }) { // antes da Minha Lista
+export default function DetalheObra({
+  obra,
+  naLista = null,
+  logado = false,
+}: {
+  obra: Obra;
+  naLista?: ItemDaLista | null;
+  logado?: boolean;
+}) {
   const ehAnime = obra.type === "ANIME";
   const n = nota(obra.averageScore);
   const rankNota = obra.rankings.find((r) => r.type === "RATED" && r.allTime);
@@ -136,16 +149,31 @@ export default function DetalheObra({ obra }: { obra: Obra }) {
                     href={linkBibliotecaIsekai(obra.title.romaji ?? obra.title.userPreferred)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-12 w-fit items-center rounded-xl bg-neon px-[22px] text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.35)] hover:bg-neon-claro"
+                    className="inline-flex h-12 w-fit items-center rounded-xl bg-neon px-[22px] text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.35)] transition hover:scale-[1.03] hover:bg-neon-claro active:scale-[0.97]"
                   >
                     Ler na Biblioteca Isekai ↗
                   </a>
                   <span className="text-xs text-apagado">Abre a busca no site parceiro.</span>
                 </div>
               )}
+              {/* Antes da Minha Lista:
               <p className="inline-flex w-fit items-center self-start rounded-xl bg-neon/10 px-3.5 py-3 text-[13px] font-extrabold text-neon">
                 Adicionar à lista: em breve (Etapa 2, com login)
-              </p>
+              </p> */}
+              <div className="self-start">
+                <BotaoLista
+                  obra={{
+                    mediaId: obra.id,
+                    tipo: tipoDaObra(obra.type, obra.format),
+                    titulo: obra.title.userPreferred,
+                    capa: obra.coverImage.large,
+                    formato: obra.format,
+                    total: ehAnime ? obra.episodes : obra.chapters,
+                  }}
+                  inicial={naLista}
+                  logado={logado}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -187,7 +215,8 @@ export default function DetalheObra({ obra }: { obra: Obra }) {
           {obra.characters.edges.length > 0 && (
             <section>
               <h2 className={`mb-4 ${titulo2}`}>{ehAnime ? "Personagens e dubladores" : "Personagens"}</h2>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5">
+              {/* Antes das animações: <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5"> */}
+              <AparecerAoRolar className="cascata grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3.5">
                 {obra.characters.edges.map((c) => {
                   const voz = c.vozBR[0] ?? c.vozJP[0];
                   const idioma = c.vozBR[0] ? "Dublagem BR" : "Original (JP)";
@@ -216,14 +245,15 @@ export default function DetalheObra({ obra }: { obra: Obra }) {
                     </div>
                   );
                 })}
-              </div>
+              </AparecerAoRolar>
             </section>
           )}
 
           {obra.relations.edges.length > 0 && (
             <section>
               <h2 className={`mb-4 ${titulo2}`}>Relacionados</h2>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+              {/* Antes das animações: <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4"> */}
+              <AparecerAoRolar className="cascata grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
                 {obra.relations.edges.map((r) => (
                   <CardRelacionado
                     key={`${r.relationType}-${r.node.id}`}
@@ -231,18 +261,19 @@ export default function DetalheObra({ obra }: { obra: Obra }) {
                     rotulo={`${RELACAO[r.relationType] ?? r.relationType} · ${formato(r.node.format)}`}
                   />
                 ))}
-              </div>
+              </AparecerAoRolar>
             </section>
           )}
 
           {recomendadas.length > 0 && (
             <section>
               <h2 className={`mb-4 ${titulo2}`}>Recomendados</h2>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
+              {/* Antes das animações: <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4"> */}
+              <AparecerAoRolar className="cascata grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
                 {recomendadas.map((r) => (
                   <CardRelacionado key={r.id} obra={r} rotulo={formato(r.format)} />
                 ))}
-              </div>
+              </AparecerAoRolar>
             </section>
           )}
         </div>

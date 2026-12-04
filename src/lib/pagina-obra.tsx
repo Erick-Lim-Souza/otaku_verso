@@ -5,6 +5,9 @@ import DetalheObra from "@/components/obra/DetalheObra";
 import { buscarObra, type Obra } from "@/lib/apis/anilist-detalhe";
 import { limparSinopse, rotaDaMidia } from "@/lib/apis/anilist";
 import { jsonLd, OG_BASE, resumir, SITE_URL } from "@/lib/site";
+import { sessaoAtual } from "@/lib/auth";
+import type { ItemDaLista } from "@/lib/lista";
+import { itemDaObra } from "@/lib/lista-servidor";
 
 // Lógica comum das rotas /anime/[id], /manga/[id] e /novel/[id].
 
@@ -59,11 +62,24 @@ export async function PaginaObra({ id, tipo }: { id: string; tipo: Tipo }) {
   if (!n) notFound();
   const obra = await buscarObra(n, tipo);
   if (!obra) notFound();
+
+  // Minha Lista: quem está logado vê se a obra já está na lista
+  const sessao = await sessaoAtual();
+  let naLista: ItemDaLista | null = null;
+  if (sessao) {
+    try {
+      naLista = await itemDaObra(sessao.user.id, obra.id);
+    } catch (erro) {
+      console.error("Falha ao ler a lista:", erro);
+    }
+  }
+
   // return <DetalheObra obra={obra} />; // antes dos dados estruturados
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(dadosEstruturados(obra))} />
-      <DetalheObra obra={obra} />
+      {/* <DetalheObra obra={obra} /> antes da Minha Lista */}
+      <DetalheObra obra={obra} naLista={naLista} logado={!!sessao} />
     </>
   );
 }

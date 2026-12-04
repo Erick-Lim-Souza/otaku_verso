@@ -4,7 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient, mensagemDeErro } from "@/lib/auth-client";
-import { Campo, estiloBotao, Mensagem } from "./ui";
+// import { Campo, estiloBotao, Mensagem } from "./ui"; // antes da janela de avisos
+import { Campo, estiloBotao } from "./ui";
+import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
+import ModalAviso from "@/components/ui/ModalAviso";
 
 export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: boolean; voltarPara: string }) {
   const router = useRouter();
@@ -46,7 +49,9 @@ export default function FormEntrar({ bancoPronto, voltarPara }: { bancoPronto: b
         value={senha}
         onChange={(e) => setSenha(e.target.value)}
       />
-      {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
+      {/* Antes: {erro && <Mensagem tipo="erro">{erro}</Mensagem>} */}
+      <ModalAviso aviso={erro ? { tipo: "erro", titulo: "Não foi possível entrar", mensagem: erro } : null} aoFechar={() => setErro(null)} />
+      {enviando && <CarregandoTela texto="Entrando…" />}
       <button type="submit" className={`${estiloBotao} mt-1 w-full`} disabled={enviando || !bancoPronto}>
         {enviando ? "Entrando…" : "Entrar"}
       </button>

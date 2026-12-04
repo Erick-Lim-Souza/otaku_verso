@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { authClient, mensagemDeErro } from "@/lib/auth-client";
 import { CLASSES, GENEROS_JOGADOR, idade, IDIOMAS_TITULO, RACAS, UNIVERSOS, validarNick } from "@/lib/jogador";
 import { Campo, EscolhaComOutro, estiloBotao, estiloBotaoSecundario, Mensagem, Selecao } from "./ui";
+import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
+import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 
 // Configurações da conta. Mesmas seções do projeto antigo (src/components/settings):
 // Conta, Jogador (novo), Preferências, Senha e Zona de perigo. Foto de perfil fica para depois.
@@ -45,6 +47,7 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
   const [senhaNova, setSenhaNova] = useState("");
   const [senhaNova2, setSenhaNova2] = useState("");
   const [senhaExcluir, setSenhaExcluir] = useState("");
+  const [modal, setModal] = useState<Aviso | null>(null);
 
   const maior = (idade(d.nascimento) ?? 0) >= 18;
 
@@ -109,16 +112,24 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
     router.refresh();
   }
 
-  async function excluirConta(e: React.FormEvent) {
+  // Antes (confirmação simples do navegador):
+  // if (!window.confirm("Excluir a sua conta? Isso apaga o seu jogador e não tem volta.")) return;
+  function excluirConta(e: React.FormEvent) {
     e.preventDefault();
-    // TODO: trocar pelo modal de confirmação com a logo (item 5/6 do plano, aguardando aprovação)
-    if (!window.confirm("Excluir a sua conta? Isso apaga o seu jogador e não tem volta.")) return;
-    setOcupado("perigo");
-    const { error } = await authClient.deleteUser({ password: senhaExcluir });
-    setOcupado(null);
-    if (error) return avisar("perigo", { tipo: "erro", texto: mensagemDeErro(error) });
-    router.push("/");
-    router.refresh();
+    setModal({
+      tipo: "confirmar",
+      titulo: "Excluir a sua conta?",
+      mensagem: "Isso apaga o seu jogador, a sua lista e todos os dados. Não tem volta.",
+      textoConfirmar: "Excluir conta",
+      aoConfirmar: async () => {
+        setOcupado("perigo");
+        const { error } = await authClient.deleteUser({ password: senhaExcluir });
+        setOcupado(null);
+        if (error) return setModal({ tipo: "erro", titulo: "Não deu certo", mensagem: mensagemDeErro(error) });
+        router.push("/");
+        router.refresh();
+      },
+    });
   }
 
   // trava todos os botões enquanto alguma seção está salvando
@@ -130,6 +141,8 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
 
   return (
     <div className="flex flex-col gap-6">
+      {ocupado && <CarregandoTela texto="Salvando…" />}
+      <ModalAviso aviso={modal} aoFechar={() => setModal(null)} />
       <Secao titulo="Conta" descricao="O seu nick aparece para os outros jogadores.">
         <form onSubmit={salvarConta} className="flex flex-col gap-4">
           <Campo rotulo="NICK" required maxLength={20} value={d.nick} onChange={(e) => mudar("nick", e.target.value)} />

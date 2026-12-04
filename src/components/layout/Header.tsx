@@ -3,6 +3,7 @@ import Link from "next/link";
 import SeletorFormato, { BotoesFormato } from "./SeletorFormato";
 import Logo from "./Logo";
 import MenuUsuario from "./MenuUsuario";
+import EfeitoRolagem from "./EfeitoRolagem";
 
 // Etapa 1 (links ainda sem destino):
 // const formatos = ["Animes", "Mangás", "Light Novels"];
@@ -33,7 +34,8 @@ const menu = [
 export default function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-borda bg-fundo/90 backdrop-blur">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-3 md:px-10">
+      {/* antes: className="mx-auto flex ... px-5 pt-3 md:px-10" (cabecalho-linha1 deixa compacto ao rolar) */}
+      <div className="cabecalho-linha1 mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-3 md:px-10">
         {/* Etapa 1 (logo em texto):
         <Link href="/" className="font-display text-3xl tracking-[0.06em] text-neon">
           OTAKU<span className="text-texto">VERSO</span>
@@ -73,11 +75,15 @@ export default function Header() {
         <span className="ml-auto shrink-0 rounded-full border border-borda px-4 py-2 text-[13px] font-bold text-texto sm:ml-0">Entrar</span> */}
         <MenuUsuario />
       </div>
+      {/* Marca a página como "rolada" para o cabeçalho ficar mais compacto (04/12/2026) */}
+      <EfeitoRolagem />
 
       <nav aria-label="Principal" className="mx-auto max-w-[1440px] px-5 md:px-10">
-        <div className="flex gap-6 overflow-x-auto whitespace-nowrap py-3 text-sm font-semibold">
+        {/* antes: className="flex gap-6 overflow-x-auto whitespace-nowrap py-3 text-sm font-semibold" */}
+        <div className="cabecalho-menu flex gap-6 overflow-x-auto whitespace-nowrap py-3 text-sm font-semibold">
           {menu.map((m) => (
-            <Link key={m.label} href={m.href} className="text-suave hover:text-neon">
+            // antes: className="text-suave hover:text-neon"
+            <Link key={m.label} href={m.href} className="link-menu text-suave transition-colors hover:text-neon">
               {m.label}
             </Link>
           ))}

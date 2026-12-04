@@ -18,12 +18,14 @@ export default function MediaCard({ midia }: { midia: Midia }) {
   return (
     // Etapa 1: <article className="overflow-hidden rounded-[14px] border ..."> (sem link)
     // Etapa 1b: o card inteiro virou link para a página de detalhe
+    // Antes das animações (04/12/2026): className="block overflow-hidden rounded-[14px] border border-borda bg-painel transition hover:border-neon/60"
+    // Agora o card sobe, a borda brilha e a capa dá zoom (classes card-obra no globals.css).
     <Link
       href={rotaDaMidia(midia)}
-      className="block overflow-hidden rounded-[14px] border border-borda bg-painel transition hover:border-neon/60"
+      className="card-obra block overflow-hidden rounded-[14px] border border-borda bg-painel"
     >
       <div
-        className="relative aspect-[2/3]"
+        className="relative aspect-[2/3] overflow-hidden"
         style={{ backgroundColor: midia.coverImage.color ?? "#173A2A" }}
       >
         <Image
@@ -31,7 +33,7 @@ export default function MediaCard({ midia }: { midia: Midia }) {
           alt={`Capa de ${midia.title.userPreferred}`}
           fill
           sizes="(max-width: 768px) 45vw, 180px"
-          className="object-cover"
+          className="card-obra-capa object-cover" /* antes: "object-cover" */
         />
         {n && (
           <span className="absolute left-2 top-2 rounded-md bg-black/60 px-2 py-0.5 text-xs font-bold text-estrela">

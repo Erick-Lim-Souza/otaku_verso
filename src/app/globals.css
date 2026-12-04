@@ -29,3 +29,131 @@ body {
   color: var(--color-texto);
   font-family: var(--font-sans);
 }
+
+/* ===========================================================================
+   Animações do site (04/12/2026). Leves (0,2 a 0,6 s) e só em CSS.
+   Quem ativou "reduzir movimento" no sistema vê tudo parado (bloco no fim).
+   =========================================================================== */
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulso-neon {
+  0%, 100% { filter: drop-shadow(0 0 6px rgb(0 255 136 / 0.35)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 18px rgb(0 255 136 / 0.75)); transform: scale(1.04); }
+}
+@keyframes brilho-texto {
+  0%, 100% { text-shadow: 0 0 4px rgb(0 255 136 / 0.25); }
+  50% { text-shadow: 0 0 14px rgb(0 255 136 / 0.8); }
+}
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@keyframes barra {
+  0% { transform: translateX(-100%) scaleX(0.3); }
+  50% { transform: translateX(10%) scaleX(0.6); }
+  100% { transform: translateX(100%) scaleX(0.3); }
+}
+@keyframes subir-aviso {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Página nova entra com um fade curto (src/app/template.tsx) */
+.anim-pagina { animation: aparecer 0.35s ease-out both; }
+.anim-surgir-rapido { animation: surgir 0.25s ease-out both; }
+
+/* Barrinha neon de progresso no topo durante o carregamento (src/app/loading.tsx) */
+.barra-progresso {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; overflow: hidden;
+  background: rgb(0 255 136 / 0.12);
+}
+.barra-progresso::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, #00ff88, transparent);
+  box-shadow: 0 0 12px #00ff88;
+  animation: barra 1.1s ease-in-out infinite;
+}
+
+/* Planeta do carregamento e das janelas de aviso */
+.planeta-pulso { animation: pulso-neon 1.8s ease-in-out infinite; }
+
+/* Seções surgem ao rolar (AparecerAoRolar). Só esconde se houver JavaScript. */
+@media (scripting: enabled) {
+  .aparecer[data-aparecer="esperando"] { opacity: 0; transform: translateY(18px); }
+  .aparecer.cascata[data-aparecer="esperando"] { opacity: 1; transform: none; }
+  .aparecer.cascata[data-aparecer="esperando"] > * { opacity: 0; }
+}
+.aparecer[data-aparecer="visivel"] { animation: surgir 0.55s ease-out both; }
+/* Cascata: os filhos (cards) surgem um depois do outro */
+.aparecer.cascata[data-aparecer="visivel"] { animation: none; }
+.aparecer.cascata[data-aparecer="visivel"] > * { animation: surgir 0.45s ease-out both; }
+.cascata > *:nth-child(2) { animation-delay: 50ms; }
+.cascata > *:nth-child(3) { animation-delay: 100ms; }
+.cascata > *:nth-child(4) { animation-delay: 150ms; }
+.cascata > *:nth-child(5) { animation-delay: 200ms; }
+.cascata > *:nth-child(6) { animation-delay: 250ms; }
+.cascata > *:nth-child(7) { animation-delay: 300ms; }
+.cascata > *:nth-child(8) { animation-delay: 350ms; }
+.cascata > *:nth-child(n + 9) { animation-delay: 400ms; }
+
+/* Cards de obra: sobem, a capa dá zoom e a borda ganha brilho neon */
+.card-obra { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.card-obra:hover {
+  transform: translateY(-4px);
+  border-color: rgb(0 255 136 / 0.6);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 18px rgb(0 255 136 / 0.18);
+}
+.card-obra-capa { transition: transform 0.4s ease; }
+.card-obra:hover .card-obra-capa { transform: scale(1.06); }
+
+/* Menu do cabeçalho: sublinhado neon que cresce no hover */
+.link-menu { position: relative; }
+.link-menu::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px;
+  background: #00ff88; box-shadow: 0 0 8px #00ff88;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease;
+}
+.link-menu:hover::after { transform: scaleX(1); }
+
+/* Cabeçalho fica mais compacto ao rolar (EfeitoRolagem marca html[data-rolou]) */
+.cabecalho-linha1 { transition: padding 0.25s ease; }
+html[data-rolou] .cabecalho-linha1 { padding-top: 0.4rem; }
+html[data-rolou] .cabecalho-menu { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+.cabecalho-menu { transition: padding 0.25s ease; }
+
+/* Logo: o planeta dá uma volta ao passar o mouse */
+.logo-link:hover .planeta-logo { animation: girar 0.8s ease-in-out; }
+
+/* Top 5: os números 1, 2 e 3 brilham de leve */
+.brilho-neon { animation: brilho-texto 2.4s ease-in-out infinite; }
+
+/* Carrossel: zoom lento no banner do slide ativo */
+.anim-kenburns { animation: ken-burns 8s ease-out both; }
+
+/* Aviso de cookies sobe suavemente */
+.anim-subir-aviso { animation: subir-aviso 0.45s ease-out both; }
+
+/* Janela de avisos: entra com um leve "surgir" */
+dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
+
+/* Menos movimento: desliga animações e transições */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .aparecer[data-aparecer="esperando"], .aparecer.cascata[data-aparecer="esperando"] > * { opacity: 1 !important; transform: none !important; }
+  .planeta-lua { display: none; }
+}

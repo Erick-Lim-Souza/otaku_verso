@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 // import Image from "next/image"; // usado só pelo hero antigo (agora no CarrosselDestaque)
 import Link from "next/link";
 import MediaCard from "@/components/cards/MediaCard";
+import AparecerAoRolar from "@/components/ui/AparecerAoRolar";
 import CarrosselDestaque, { type SlideDestaque } from "@/components/home/CarrosselDestaque";
 import { jsonLd, SITE_DESCRICAO, SITE_NOME, SITE_SLOGAN, SITE_URL } from "@/lib/site";
 // import { buscarHome, formato, limparSinopse, nota, type DadosHome } from "@/lib/apis/anilist"; // Etapa 1
@@ -110,11 +111,13 @@ export default async function Home() {
             </Link>
           </div>
           {dados.temporada.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5">
+            // Antes das animações: <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5"> ... </div>
+            // Agora os cards surgem um depois do outro quando a faixa entra na tela.
+            <AparecerAoRolar className="cascata grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5">
               {dados.temporada.map((m) => (
                 <MediaCard key={m.id} midia={m} />
               ))}
-            </div>
+            </AparecerAoRolar>
           ) : (
             <p className="text-suave">Nenhuma obra encontrada para esta temporada.</p>
           )}
@@ -129,18 +132,20 @@ export default async function Home() {
                   Ver tudo →
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+              {/* Antes das animações: <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5"> ... </div> */}
+              <AparecerAoRolar className="cascata grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
                 {f.itens.map((m) => (
                   <MediaCard key={m.id} midia={m} />
                 ))}
-              </div>
+              </AparecerAoRolar>
             </section>
           ) : null,
         )}
 
         <section>
           <h2 className="mb-5 font-display text-[32px] tracking-[0.04em]">Top 5 de todos os tempos</h2>
-          <div className="grid gap-6 md:grid-cols-3">
+          {/* Antes das animações: <div className="grid gap-6 md:grid-cols-3"> */}
+          <AparecerAoRolar className="cascata grid gap-6 md:grid-cols-3">
             {tops.map((c) => (
               <div key={c.titulo} className="rounded-2xl border border-borda bg-painel p-5">
                 <div className="mb-3.5 flex items-baseline justify-between gap-3">
@@ -152,7 +157,8 @@ export default async function Home() {
                 <ol className="flex flex-col">
                   {c.itens.map((t, i) => (
                     <li key={t.id} className="flex items-center gap-3 border-t border-borda px-1 py-2.5">
-                      <span className={`w-7 font-display text-2xl ${i < 3 ? "text-neon" : "text-[#5E7A6B]"}`}>{i + 1}</span>
+                      {/* antes: i < 3 ? "text-neon" : ... (agora os três primeiros brilham de leve) */}
+                      <span className={`w-7 font-display text-2xl ${i < 3 ? "brilho-neon text-neon" : "text-[#5E7A6B]"}`}>{i + 1}</span>
                       <Link href={rotaDaMidia(t)} className="min-w-0 flex-1 truncate text-sm font-semibold hover:text-neon">
                         {t.title.userPreferred}
                       </Link>
@@ -162,17 +168,24 @@ export default async function Home() {
                 </ol>
               </div>
             ))}
-          </div>
+          </AparecerAoRolar>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-6 rounded-[20px] bg-neon p-10 text-neon-escuro">
+        {/* Antes das animações: <section className="flex flex-wrap ... text-neon-escuro"> (agora surge ao rolar) */}
+        <AparecerAoRolar como="section" className="flex flex-wrap items-center justify-between gap-6 rounded-[20px] bg-neon p-10 text-neon-escuro">
           <div>
             <p className="text-[13px] font-extrabold tracking-[0.12em]">GRÁTIS · CRIE SEU JOGADOR</p>
             <h2 className="mt-1.5 font-display text-[44px] leading-none">Organize suas listas e suba de nível</h2>
             <p className="mt-2 text-[15px] font-semibold">Animes, mangás e light novels num só lugar, com XP e conquistas.</p>
           </div>
-          <p className="rounded-xl border-2 border-neon-escuro px-5 py-3 text-[15px] font-extrabold">Cadastro em breve</p>
-        </section>
+          {/* Antes das telas de conta: <p className="rounded-xl border-2 border-neon-escuro px-5 py-3 text-[15px] font-extrabold">Cadastro em breve</p> */}
+          <Link
+            href="/cadastro"
+            className="rounded-xl border-2 border-neon-escuro px-5 py-3 text-[15px] font-extrabold transition hover:scale-[1.03] hover:bg-neon-escuro hover:text-neon active:scale-[0.97]"
+          >
+            Criar meu jogador →
+          </Link>
+        </AparecerAoRolar>
       </main>
     </>
   );

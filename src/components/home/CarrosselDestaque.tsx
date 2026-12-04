@@ -65,7 +65,8 @@ export default function CarrosselDestaque({ slides }: { slides: SlideDestaque[] 
               }`}
             >
               {s.banner && (
-                <Image src={s.banner} alt="" fill priority={i === 0} sizes="100vw" className="object-cover opacity-30" />
+                // antes: className="object-cover opacity-30" (agora com zoom lento no slide ativo)
+                <Image src={s.banner} alt="" fill priority={i === 0} sizes="100vw" className={`object-cover opacity-30 ${ativo ? "anim-kenburns" : ""}`} />
               )}
               <div className="absolute inset-0 bg-gradient-to-r from-fundo via-fundo/85 to-transparent" aria-hidden="true" />
 
@@ -86,7 +87,7 @@ export default function CarrosselDestaque({ slides }: { slides: SlideDestaque[] 
                   <p className="text-base leading-relaxed text-texto-2">{s.sinopse}</p>
                   <Link
                     href={s.href}
-                    className="mt-1.5 inline-flex h-12 w-fit items-center rounded-xl bg-neon px-[22px] text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.35)] hover:bg-neon-claro"
+                    className="mt-1.5 inline-flex h-12 w-fit items-center rounded-xl bg-neon px-[22px] text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.35)] transition hover:scale-[1.03] hover:bg-neon-claro active:scale-[0.97]"
                   >
                     Ver detalhes
                   </Link>

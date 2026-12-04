@@ -8,10 +8,16 @@ import { OUTRO } from "@/lib/jogador";
 export const estiloCampo =
   "h-11 w-full rounded-[10px] border border-borda bg-fundo-escuro px-3 text-sm text-texto outline-none transition placeholder:text-apagado focus:border-neon";
 export const estiloRotulo = "mb-1.5 block text-xs font-bold tracking-[0.06em] text-suave";
+// Antes das animações (04/12/2026):
+// export const estiloBotao =
+//   "inline-flex h-11 items-center justify-center rounded-xl bg-neon px-6 text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.25)] transition hover:bg-neon-claro disabled:cursor-not-allowed disabled:opacity-50";
+// export const estiloBotaoSecundario =
+//   "inline-flex h-11 items-center justify-center rounded-xl border border-borda-forte px-6 text-[15px] font-bold text-texto transition hover:border-neon hover:text-neon disabled:opacity-50";
+// Agora os botões crescem um pouco no hover e "afundam" ao clicar (desligado quando estão travados).
 export const estiloBotao =
-  "inline-flex h-11 items-center justify-center rounded-xl bg-neon px-6 text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.25)] transition hover:bg-neon-claro disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center rounded-xl bg-neon px-6 text-[15px] font-extrabold text-neon-escuro shadow-[0_0_24px_rgba(0,255,136,0.25)] transition hover:bg-neon-claro enabled:hover:scale-[1.03] enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50";
 export const estiloBotaoSecundario =
-  "inline-flex h-11 items-center justify-center rounded-xl border border-borda-forte px-6 text-[15px] font-bold text-texto transition hover:border-neon hover:text-neon disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center rounded-xl border border-borda-forte px-6 text-[15px] font-bold text-texto transition hover:border-neon hover:text-neon enabled:hover:scale-[1.03] enabled:active:scale-[0.97] disabled:opacity-50";
 
 export function Campo({
   rotulo,

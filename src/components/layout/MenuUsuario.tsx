@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { emblemaDaClasse } from "@/lib/jogador";
+// import { emblemaDaClasse } from "@/lib/jogador"; // antes da foto de perfil
+import Avatar from "@/components/conta/Avatar";
 
 // Canto do cabeçalho: "Entrar" para visitantes; avatar com menu para quem está logado.
 // Roda no navegador para o cabeçalho não deixar todas as páginas dinâmicas.
@@ -61,15 +62,15 @@ export default function MenuUsuario() {
         aria-haspopup="menu"
         className="flex items-center gap-2 rounded-full border border-borda py-1 pl-1 pr-3 text-[13px] font-bold transition hover:border-neon"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-neon/15 text-base" aria-hidden="true">
-          {emblemaDaClasse(u.classe)}
-        </span>
+        {/* Antes: <span ...>{emblemaDaClasse(u.classe)}</span> */}
+        <Avatar foto={u.image} classe={u.classe} tamanho={28} />
         <span className="max-w-[110px] truncate">{u.name}</span>
       </button>
       {aberto && (
         <div role="menu" className="absolute right-0 top-[calc(100%+8px)] z-30 w-52 overflow-hidden rounded-xl border border-borda bg-painel py-1 shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
           {[
             { href: "/perfil", rotulo: "Meu perfil" },
+            { href: "/minha-lista", rotulo: "Minha Lista" },
             { href: "/configuracoes", rotulo: "Configurações" },
           ].map((l) => (
             <Link

@@ -84,9 +84,16 @@ export default function Footer() {
               obra, acompanha o que está vendo e descobre onde assistir ou ler.
             </p>
           </div>
+          {/* Antes das telas de conta:
           <span className="inline-flex h-12 items-center rounded-xl border-2 border-neon px-6 text-[15px] font-extrabold text-neon">
             Criar conta grátis · em breve
-          </span>
+          </span> */}
+          <Link
+            href="/cadastro"
+            className="inline-flex h-12 items-center rounded-xl border-2 border-neon px-6 text-[15px] font-extrabold text-neon transition hover:bg-neon hover:text-neon-escuro"
+          >
+            Criar conta grátis
+          </Link>
         </div>
       </div>
 

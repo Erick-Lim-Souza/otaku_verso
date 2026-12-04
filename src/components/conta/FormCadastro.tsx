@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { authClient, mensagemDeErro } from "@/lib/auth-client";
 import { CLASSES, emblemaDaClasse, GENEROS_JOGADOR, idade, RACAS, UNIVERSOS, validarNick } from "@/lib/jogador";
 import { Campo, EscolhaComOutro, estiloBotao, estiloBotaoSecundario, Mensagem, Selecao } from "./ui";
+import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
+import ModalAviso from "@/components/ui/ModalAviso";
 
 // Cadastro em 2 passos (reaproveita a ideia do onboarding RPG do projeto antigo):
 // 1) e-mail e senha; 2) "Crie seu jogador". A conta só é criada no fim do passo 2.
@@ -17,6 +19,7 @@ export default function FormCadastro({ bancoPronto }: { bancoPronto: boolean }) 
   const [passo, setPasso] = useState<1 | 2>(1);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [criado, setCriado] = useState(false);
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -65,12 +68,23 @@ export default function FormCadastro({ bancoPronto }: { bancoPronto: boolean }) 
       if (error.code?.startsWith("USER_ALREADY_EXISTS")) setPasso(1);
       return;
     }
-    router.push("/perfil?bemvindo=1");
+    // Antes: ia direto para o perfil. Agora mostra a janela de boas-vindas e vai ao fechar.
+    // router.push("/perfil?bemvindo=1");
+    setCriado(true);
+  }
+
+  function irAoPerfil() {
+    router.push("/perfil");
     router.refresh();
   }
 
   return (
     <div className="flex flex-col gap-5">
+      {enviando && <CarregandoTela texto="Criando seu jogador…" />}
+      <ModalAviso
+        aviso={criado ? { tipo: "sucesso", titulo: "Conta criada!", mensagem: `Bem-vindo ao OtakuVerso, ${nick.trim()}. Sua jornada começa agora.` } : null}
+        aoFechar={irAoPerfil}
+      />
       {/* Indicador de passos */}
       <ol className="flex items-center gap-3 text-xs font-extrabold tracking-[0.08em]">
         {["CONTA", "CRIE SEU JOGADOR"].map((nome, i) => (

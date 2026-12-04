@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "s4.anilist.co" },
       { protocol: "https", hostname: "cdn.myanimelist.net" },
+      // Fotos de perfil (Supabase Storage, bucket público "avatares")
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/avatares/**" },
     ],
   },
 };

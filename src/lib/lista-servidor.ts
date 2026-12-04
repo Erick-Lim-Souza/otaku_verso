@@ -1,0 +1,37 @@
+// Minha Lista: leituras feitas no servidor (páginas). Sempre filtradas pelo usuário logado.
+import { bancoConfigurado, prisma } from "./db";
+import { calcularXp, type ItemDaLista, type StatusLista, type TipoLista } from "./lista";
+
+export async function itemDaObra(userId: string, mediaId: number): Promise<ItemDaLista | null> {
+  if (!bancoConfigurado) return null;
+  const item = await prisma.itemLista.findUnique({
+    where: { userId_mediaId: { userId, mediaId } },
+    select: { status: true, nota: true, progresso: true },
+  });
+  return item ? { status: item.status as StatusLista, nota: item.nota, progresso: item.progresso } : null;
+}
+
+export async function itensDaLista(userId: string, tipo: TipoLista) {
+  return prisma.itemLista.findMany({ where: { userId, tipo }, orderBy: { updatedAt: "desc" } });
+}
+
+/** Contagens por tipo e por status, mais o XP calculado. */
+export async function resumoDaLista(userId: string) {
+  const vazio = { ANIME: 0, MANGA: 0, NOVEL: 0 } as Record<TipoLista, number>;
+  if (!bancoConfigurado) return { porTipo: vazio, porStatus: {} as Record<string, number>, xp: 0, total: 0 };
+
+  const [porTipo, porStatus, comNota] = await Promise.all([
+    prisma.itemLista.groupBy({ by: ["tipo"], where: { userId }, _count: { _all: true } }),
+    prisma.itemLista.groupBy({ by: ["tipo", "status"], where: { userId }, _count: { _all: true } }),
+    prisma.itemLista.count({ where: { userId, nota: { not: null } } }),
+  ]);
+
+  const tipos = { ...vazio };
+  for (const g of porTipo) tipos[g.tipo as TipoLista] = g._count._all;
+  const status: Record<string, number> = {};
+  for (const g of porStatus) status[`${g.tipo}:${g.status}`] = g._count._all;
+
+  const total = Object.values(tipos).reduce((a, b) => a + b, 0);
+  const completos = porStatus.filter((g) => g.status === "COMPLETO").reduce((a, g) => a + g._count._all, 0);
+  return { porTipo: tipos, porStatus: status, xp: calcularXp({ total, completos, comNota }), total };
+}

@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import AvisoSemBanco from "@/components/conta/AvisoSemBanco";
 import { sessaoAtual } from "@/lib/auth";
 import { bancoConfigurado } from "@/lib/db";
-import { emblemaDaClasse, nivelDoXp } from "@/lib/jogador";
+// import { emblemaDaClasse, nivelDoXp } from "@/lib/jogador"; // antes da foto e da Minha Lista
+import { nivelDoXp } from "@/lib/jogador";
+import Avatar from "@/components/conta/Avatar";
+import { XP } from "@/lib/lista";
+import { resumoDaLista } from "@/lib/lista-servidor";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false, follow: false } };
 
@@ -13,6 +17,7 @@ type DadosPerfil = {
   universo: string | null;
   raca: string | null;
   classe: string | null;
+  foto: string | null;
   xp: number;
   desde: Date;
 };
@@ -23,6 +28,7 @@ const EXEMPLO: DadosPerfil = {
   universo: "Isekai",
   raca: "Elfo",
   classe: "Mago",
+  foto: null,
   xp: 40,
   desde: new Date(),
 };
@@ -33,13 +39,17 @@ export default async function Page(props: PageProps<"/perfil">) {
   if (bancoConfigurado && !sessao) redirect("/entrar?voltar=/perfil");
 
   const u = sessao?.user;
+  // XP e contadores vêm da Minha Lista (antes: campo xp fixo do usuário)
+  const resumo = u ? await resumoDaLista(u.id) : null;
   const p: DadosPerfil = u
     ? {
         nick: u.name,
         universo: u.universo ?? null,
         raca: u.raca ?? null,
         classe: u.classe ?? null,
-        xp: u.xp ?? 0,
+        foto: u.image ?? null,
+        // xp: u.xp ?? 0,
+        xp: resumo?.xp ?? 0,
         desde: new Date(u.createdAt),
       }
     : EXEMPLO;
@@ -55,12 +65,8 @@ export default async function Page(props: PageProps<"/perfil">) {
       <section className="relative overflow-hidden rounded-[20px] border border-borda bg-painel">
         <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" />
         <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
-          <span
-            className="grid h-28 w-28 shrink-0 place-items-center rounded-full border-2 border-neon bg-neon/10 text-6xl shadow-[0_0_30px_rgba(0,255,136,0.25)]"
-            aria-hidden="true"
-          >
-            {emblemaDaClasse(p.classe)}
-          </span>
+          {/* Antes da foto: <span ...>{emblemaDaClasse(p.classe)}</span> (só o emblema) */}
+          <Avatar foto={p.foto} classe={p.classe} tamanho={112} className="border-2 border-neon shadow-[0_0_30px_rgba(0,255,136,0.25)]" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
             <h1 className="truncate font-display text-[56px] leading-none tracking-[0.03em]">{p.nick}</h1>
@@ -99,23 +105,33 @@ export default async function Page(props: PageProps<"/perfil">) {
         </div>
       </section>
 
-      {/* Estatísticas (ganham vida com a Minha Lista) */}
+      {/* Estatísticas da Minha Lista (antes: contadores fixos em 0 e o aviso "Minha Lista · em breve") */}
       <section className="grid gap-4 sm:grid-cols-3">
-        {["Animes", "Mangás", "Light Novels"].map((t) => (
-          <div key={t} className="rounded-2xl border border-borda bg-painel p-5">
-            <p className="text-xs font-extrabold tracking-[0.1em] text-apagado">{t.toUpperCase()} NA LISTA</p>
-            <p className="mt-1 font-display text-5xl text-neon">0</p>
-          </div>
+        {([
+          ["Animes", "ANIME", "anime"],
+          ["Mangás", "MANGA", "manga"],
+          ["Light Novels", "NOVEL", "novel"],
+        ] as const).map(([rotulo, tipo, url]) => (
+          <Link
+            key={tipo}
+            href={`/minha-lista?tipo=${url}`}
+            className="rounded-2xl border border-borda bg-painel p-5 transition hover:-translate-y-0.5 hover:border-neon/60"
+          >
+            <p className="text-xs font-extrabold tracking-[0.1em] text-apagado">{rotulo.toUpperCase()} NA LISTA</p>
+            <p className="mt-1 font-display text-5xl text-neon">{resumo?.porTipo[tipo] ?? 0}</p>
+          </Link>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-dashed border-borda-forte p-8 text-center">
-        <p className="font-display text-3xl tracking-[0.04em]">Minha Lista · em breve</p>
-        <p className="mt-2 text-sm text-suave">
-          Logo você vai poder marcar o que está assistindo e lendo, dar notas e ganhar XP para subir de nível.
-        </p>
-        <Link href="/explorar" className="mt-4 inline-block text-sm font-bold text-neon hover:text-neon-claro">
-          Explorar obras →
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-borda bg-painel p-6">
+        <div>
+          <p className="font-display text-3xl tracking-[0.04em]">Como ganhar XP</p>
+          <p className="mt-1 text-sm text-suave">
+            +{XP.porObra} XP por obra na lista · +{XP.porCompleta} XP quando completa · +{XP.porNota} XP quando dá nota
+          </p>
+        </div>
+        <Link href="/minha-lista" className="rounded-xl bg-neon px-5 py-2.5 text-sm font-extrabold text-neon-escuro transition hover:bg-neon-claro hover:scale-[1.03] active:scale-[0.97]">
+          Ver minha lista →
         </Link>
       </section>
     </main>
