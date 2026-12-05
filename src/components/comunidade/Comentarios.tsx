@@ -9,28 +9,12 @@ import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 import { LIMITE_COMENTARIO, validarComentario, type AlvoTipo } from "@/lib/comentarios";
 import type { ComentarioTela } from "@/lib/comentarios-servidor";
 import { conferirConquistas } from "@/lib/janelas";
+import { haQuanto } from "@/lib/tempo";
 
 // Comentários (04/12/2026): escrever (até 500 caracteres, com "Contém spoiler"), ler, apagar o próprio e denunciar.
 
-const tempo = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
-function haQuanto(iso: string) {
-  const s = (new Date(iso).getTime() - Date.now()) / 1000;
-  const passos: [number, Intl.RelativeTimeFormatUnit][] = [
-    [60, "second"],
-    [60, "minute"],
-    [24, "hour"],
-    [30, "day"],
-    [12, "month"],
-  ];
-  let valor = s;
-  for (const [limite, unidade] of passos) {
-    if (Math.abs(valor) < limite) return tempo.format(Math.round(valor), unidade);
-    valor /= limite;
-  }
-  return tempo.format(Math.round(valor), "year");
-}
-
-function TextoComSpoiler({ texto, spoiler }: { texto: string; spoiler: boolean }) {
+// haQuanto foi para src/lib/tempo.ts (04/12/2026), para a página Comunidade usar também
+export function TextoComSpoiler({ texto, spoiler }: { texto: string; spoiler: boolean }) {
   const [visivel, setVisivel] = useState(!spoiler);
   if (visivel) return <p className="whitespace-pre-line break-words text-sm leading-relaxed text-texto-2">{texto}</p>;
   return (
@@ -203,7 +187,9 @@ export default function Comentarios({
                     {c.autor.nome}
                   </Link>
                   <span className="rounded-md bg-neon/15 px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.06em] text-neon">NÍV. {c.autor.nivel}</span>
-                  <span className="text-xs text-apagado">{haQuanto(c.criadoEm)}</span>
+                  <span className="text-xs text-apagado" suppressHydrationWarning>
+                    {haQuanto(c.criadoEm)}
+                  </span>
                 </div>
                 <TextoComSpoiler texto={c.texto} spoiler={c.spoiler} />
                 {logado && (

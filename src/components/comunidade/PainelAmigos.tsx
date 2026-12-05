@@ -62,9 +62,18 @@ export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: strin
         </div>
       )}
 
-      <p className="mb-3 font-display text-3xl tracking-[0.04em]">
-        Amigos <span className="text-xl text-apagado">{amigos.length}</span>
-      </p>
+      {/* antes: só o título "Amigos"; desde 04/12/2026 com o botão para a busca da Comunidade */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="font-display text-3xl tracking-[0.04em]">
+          Amigos <span className="text-xl text-apagado">{amigos.length}</span>
+        </p>
+        <Link
+          href="/comunidade#buscar"
+          className="rounded-xl border border-borda-forte px-4 py-2 text-sm font-bold text-texto transition hover:border-neon hover:text-neon"
+        >
+          🔎 Encontrar jogadores
+        </Link>
+      </div>
       {amigos.length > 0 ? (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {amigos.map((a) => (
@@ -95,7 +104,7 @@ export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: strin
         </ul>
       ) : (
         <p className="text-sm text-suave">
-          Ainda sem amigos. Abra o perfil público de outro jogador e toque em <strong className="text-texto">Adicionar amigo</strong>.
+          Ainda sem amigos. Encontre jogadores na Comunidade e toque em <strong className="text-texto">Adicionar amigo</strong> no perfil deles.
         </p>
       )}
     </section>

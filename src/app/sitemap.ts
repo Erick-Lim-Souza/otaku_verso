@@ -31,6 +31,7 @@ const FIXAS: { rota: string; freq: "daily" | "weekly" | "monthly" | "yearly"; pr
   { rota: "", freq: "daily", prioridade: 1 },
   { rota: "/explorar", freq: "daily", prioridade: 0.8 },
   { rota: "/ranking", freq: "weekly", prioridade: 0.8 },
+  { rota: "/comunidade", freq: "daily", prioridade: 0.6 }, // 04/12/2026
   { rota: "/em-breve", freq: "daily", prioridade: 0.7 },
   { rota: "/noticias", freq: "daily", prioridade: 0.7 },
   { rota: "/personagens", freq: "weekly", prioridade: 0.7 },

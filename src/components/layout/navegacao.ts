@@ -8,4 +8,5 @@ export const MENU_PRINCIPAL = [
   { href: "/em-breve", label: "Em breve" },
   { href: "/noticias", label: "Notícias" },
   { href: "/personagens", label: "Personagens" },
+  { href: "/comunidade", label: "Comunidade" }, // 04/12/2026: busca de jogadores, Top 100 e comentários recentes
 ];
