@@ -2,6 +2,7 @@
 import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
 import Link from "next/link";
 import { formato, nota, rotaDaMidia, type Midia } from "@/lib/apis/anilist";
+import SeloNaLista from "@/components/lista/SeloNaLista"; // selo "está na sua lista" (05/12/2026)
 
 // Selo de tipo da obra (03/12/2026): uma cor por tipo para reconhecer de longe numa grade misturada.
 const SELOS = {
@@ -48,6 +49,7 @@ export default function MediaCard({ midia }: { midia: Midia }) {
         <span className={`absolute right-2 top-2 rounded-md px-2 py-0.5 text-[11px] font-extrabold ${selo.classe}`}>
           {selo.texto}
         </span>
+        <SeloNaLista mediaId={midia.id} />
       </div>
       <div className="px-3 pb-3 pt-2.5">
         <h3 className="truncate font-display text-[19px] tracking-[0.02em]">{midia.title.userPreferred}</h3>

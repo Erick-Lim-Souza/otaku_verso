@@ -1,5 +1,6 @@
 // import Image from "next/image"; // antes de 05/12/2026
 import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
+import SeloNaLista from "@/components/lista/SeloNaLista"; // selo "está na sua lista" (05/12/2026)
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formato, rotaDaMidia } from "@/lib/apis/anilist";
@@ -152,6 +153,7 @@ export default async function Page(props: PageProps<"/personagens/[id]">) {
                 >
                   <div className="relative aspect-[2/3]" style={{ backgroundColor: e.node.coverImage.color ?? "#173A2A" }}>
                     <Image src={e.node.coverImage.large} alt={`Capa de ${e.node.title.userPreferred}`} fill sizes="160px" className="object-cover" />
+                    <SeloNaLista mediaId={e.node.id} />
                   </div>
                   <div className="px-3 py-2.5">
                     <p className="truncate font-display text-lg">{e.node.title.userPreferred}</p>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { conferirConquistas } from "@/lib/janelas";
+import { avisarListaMudou } from "@/components/lista/SeloNaLista";
 import { removerDaLista, salvarNaLista } from "@/app/acoes/lista";
 import { COR_STATUS, nomeStatus, STATUS_LISTA, type ItemDaLista, type ObraParaLista, type StatusLista } from "@/lib/lista";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
@@ -52,6 +53,7 @@ export default function BotaoLista({
       setAberto(false);
       router.refresh();
       conferirConquistas(); // alguma conquista nova? (04/12/2026)
+      avisarListaMudou(); // atualiza os selos "está na sua lista" (05/12/2026)
     });
   }
 
@@ -70,6 +72,7 @@ export default function BotaoLista({
           setAberto(false);
           router.refresh();
           conferirConquistas(); // alguma conquista nova? (04/12/2026)
+          avisarListaMudou(); // atualiza os selos "está na sua lista" (05/12/2026)
         }),
     });
   }

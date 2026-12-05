@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 // import Image from "next/image"; // antes de 05/12/2026
 import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
+import SeloNaLista from "@/components/lista/SeloNaLista"; // selo "está na sua lista" (05/12/2026)
 import Link from "next/link";
 import { formato, generos, nota, rotaDaMidia } from "@/lib/apis/anilist";
 import { buscarCatalogo, lerFiltros, TIPOS, urlFiltros, type ResultadoCatalogo } from "@/lib/apis/anilist-catalogo";
@@ -84,6 +85,7 @@ export default async function Page(props: PageProps<"/ranking">) {
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
+                      <SeloNaLista mediaId={m.id} className="mt-1 inline-block" />
                     </span>
                     {nota(m.averageScore) && (
                       <span className="font-display text-2xl text-estrela">★ {nota(m.averageScore)}</span>
