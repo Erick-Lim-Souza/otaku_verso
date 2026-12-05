@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // Sem isso, a atualização automática (HMR) falhava com "WebSocket connection ... failed".
   allowedDevOrigins: ["192.168.1.101", "192.168.*.*"],
   images: {
+    // 05/12/2026: sem o otimizador da Vercel. O plano grátis dá 5 mil otimizações por mês e, depois disso,
+    // as capas voltavam com erro 402. A AniList já entrega as capas em tamanhos prontos, então
+    // as imagens vêm direto de lá (sem limite e sem custo).
+    unoptimized: true,
     // Capas e banners vêm do CDN da AniList
     // remotePatterns: [{ protocol: "https", hostname: "s4.anilist.co" }], // Etapa 1
     // Etapa 1b: imagens das notícias vêm do CDN do MyAnimeList (via Jikan)

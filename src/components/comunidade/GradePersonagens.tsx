@@ -1,4 +1,5 @@
-import Image from "next/image";
+// import Image from "next/image"; // antes de 05/12/2026
+import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
 import Link from "next/link";
 
 // Personagens favoritos do jogador (04/12/2026): no Perfil e no perfil público.

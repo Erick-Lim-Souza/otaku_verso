@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+// import Image from "next/image"; // antes de 05/12/2026
+import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
 import Link from "next/link";
 
 // Carrossel do topo da home (03/12/2026): 5 obras em alta (3 animes, 1 mangá, 1 light novel).

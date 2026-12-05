@@ -1,4 +1,5 @@
-import Image from "next/image";
+// import Image from "next/image"; // antes de 05/12/2026
+import Image from "@/components/ui/Imagem"; // com plano B quando a imagem falha
 import { emblemaDaClasse } from "@/lib/jogador";
 import { ehAvatarDoSite } from "@/lib/avatares";
 import { molduraValida, type IdMoldura } from "@/lib/molduras";
