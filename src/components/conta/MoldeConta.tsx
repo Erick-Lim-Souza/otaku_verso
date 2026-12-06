@@ -1,4 +1,5 @@
-import { Planeta } from "@/components/layout/Logo";
+// import { Planeta } from "@/components/layout/Logo"; // antes de 06/12/2026
+import LogoOrbita from "@/components/sobre/LogoOrbita";
 
 // Moldura das telas Entrar e Criar conta: cartão central com o planeta da logo.
 export default function MoldeConta({
@@ -18,7 +19,10 @@ export default function MoldeConta({
       />
       <div className="relative w-full max-w-[520px] rounded-[20px] border border-borda bg-painel p-7 shadow-[0_20px_60px_rgba(0,0,0,0.45)] md:p-9">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <Planeta tamanho={56} fundo="#111A15" />
+          {/* antes de 06/12/2026: <Planeta tamanho={56} fundo="#111A15" /> */}
+          <div className="-my-5">
+            <LogoOrbita tamanho={150} fundo="#111A15" decorativa />
+          </div>
           <h1 className="font-display text-[40px] leading-none tracking-[0.04em]">{titulo}</h1>
           <p className="text-sm text-suave">{subtitulo}</p>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PlanetaAnimado } from "@/components/ui/CarregandoPlaneta";
+// import { PlanetaAnimado } from "@/components/ui/CarregandoPlaneta"; // antes de 06/12/2026
+import LogoOrbita from "@/components/sobre/LogoOrbita";
 import Janela from "@/components/ui/Janela";
 import { boasVindasVista } from "@/components/layout/BoasVindas";
 import { janelaOcupada, marcarJanela, RECEM_ENTROU } from "@/lib/janelas";
@@ -96,8 +97,8 @@ export default function ConviteInstalar() {
   return (
     <Janela aberta={aberta} aoFechar={fechar} rotulo="convite-instalar-titulo">
       <div className="anim-pousar relative grid place-items-center">
-        <span className="halo-girar absolute h-[130px] w-[130px] rounded-full border-2 border-dashed border-neon/30" aria-hidden="true" />
-        <PlanetaAnimado tamanho={110} fundo="#111a15" />
+        {/* antes de 06/12/2026: halo tracejado girando + <PlanetaAnimado tamanho={110} fundo="#111a15" /> */}
+        <LogoOrbita tamanho={190} fundo="#111a15" decorativa />
       </div>
       <h2 id="convite-instalar-titulo" className="font-display text-[38px] leading-none tracking-[0.04em]">
         Leve o <span className="text-neon">OtakuVerso</span> no bolso! 🪐

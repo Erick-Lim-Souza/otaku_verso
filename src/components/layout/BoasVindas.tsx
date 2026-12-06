@@ -3,7 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
-import { PlanetaAnimado } from "@/components/ui/CarregandoPlaneta";
+// import { PlanetaAnimado } from "@/components/ui/CarregandoPlaneta"; // antes de 06/12/2026
+import LogoOrbita from "@/components/sobre/LogoOrbita";
 
 // Janela de boas-vindas (04/12/2026): aparece só na primeira visita. Depois de fechada,
 // fica guardado no navegador (localStorage) e não volta. Trocar VERSAO mostra de novo a todos.
@@ -72,11 +73,9 @@ export default function BoasVindas() {
           ✕
         </button>
 
-        <div className="relative grid place-items-center">
-          <span className="halo-girar absolute h-[150px] w-[150px] rounded-full border-2 border-dashed border-neon/30" aria-hidden="true" />
-          <span className="planeta-flutuar">
-            <PlanetaAnimado tamanho={130} fundo="#111a15" />
-          </span>
+        {/* Antes de 06/12/2026: halo tracejado girando + <PlanetaAnimado tamanho={130} fundo="#111a15" /> */}
+        <div className="relative -my-4 grid place-items-center">
+          <LogoOrbita tamanho={210} fundo="#111a15" decorativa />
         </div>
 
         <div>

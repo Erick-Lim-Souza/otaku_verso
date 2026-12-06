@@ -23,11 +23,14 @@ export function PlanetaAnimado({ tamanho = 96, fundo = "#0a0f0c" }: { tamanho?: 
   );
 }
 
+import LogoOrbita from "@/components/sobre/LogoOrbita";
+
 /** Bloco de carregamento para o meio da página. */
 export default function CarregandoPlaneta({ texto = "Carregando…" }: { texto?: string }) {
   return (
     <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-4 py-24">
-      <PlanetaAnimado />
+      {/* antes de 06/12/2026: <PlanetaAnimado /> (agora o planeta com as naves em órbita) */}
+      <LogoOrbita tamanho={180} decorativa />
       <p className="font-display text-2xl tracking-[0.12em] text-neon">{texto}</p>
     </div>
   );

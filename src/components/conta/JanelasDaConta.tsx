@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { meuResumo } from "@/app/acoes/perfil";
 import Avatar from "@/components/conta/Avatar";
-import { Planeta } from "@/components/layout/Logo";
+// import { Planeta } from "@/components/layout/Logo"; // antes de 06/12/2026
+import LogoOrbita from "@/components/sobre/LogoOrbita";
 import Janela from "@/components/ui/Janela";
 import { authClient } from "@/lib/auth-client";
 import { marcarJanela, RECEM_ENTROU, SAIU_DA_CONTA } from "@/lib/janelas";
@@ -109,9 +110,10 @@ export default function JanelasDaConta() {
       </Janela>
 
       <Janela aberta={saida !== null} aoFechar={fecharSaida} rotulo="volte-logo-titulo">
-        <div className="relative grid h-[110px] w-[110px] place-items-center">
+        {/* antes de 06/12/2026: caixa de 110px com <Planeta tamanho={96} fundo="#111a15" /> */}
+        <div className="relative -my-3 grid h-[170px] w-[170px] place-items-center">
           <span className="anim-afastar">
-            <Planeta tamanho={96} fundo="#111a15" />
+            <LogoOrbita tamanho={170} fundo="#111a15" decorativa />
           </span>
           <span className="anim-acenar absolute -right-2 bottom-1 text-4xl" aria-hidden="true">
             👋

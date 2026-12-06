@@ -70,9 +70,15 @@ function Nave({ n, camada }: { n: NaveOrbita; camada: "frente" | "tras" }) {
   );
 }
 
-export default function LogoOrbita() {
+// 06/12/2026: também usada no carregamento, nas janelas e no 404. "tamanho" em pixels (o desenho escala junto),
+// "fundo" = cor atrás do planeta (corta o anel da frente) e "decorativa" esconde dos leitores de tela.
+export default function LogoOrbita({ tamanho = 320, fundo = "#0a0f0c", decorativa = false }: { tamanho?: number; fundo?: string; decorativa?: boolean }) {
   return (
-    <div className="orbita-caixa" role="img" aria-label="Logo do OtakuVerso: um planeta com naves em órbita">
+    <div
+      className="orbita-caixa"
+      style={{ width: tamanho, height: tamanho }}
+      {...(decorativa ? { "aria-hidden": true } : { role: "img", "aria-label": "Logo do OtakuVerso: um planeta com naves em órbita" })}
+    >
       <span className="orbita-estrelas" aria-hidden="true" />
       <span className="orbita-brilho" aria-hidden="true" />
       <svg className="orbita-linhas" viewBox="0 0 320 320" aria-hidden="true">
@@ -91,7 +97,7 @@ export default function LogoOrbita() {
         <g className="orbita-planeta-svg">
           <svg x="85" y="85" width="150" height="150" viewBox="0 0 150 150" overflow="visible">
             <g className="planeta-flutuar">
-              <Planeta tamanho={150} fundo="#0a0f0c" />
+              <Planeta tamanho={150} fundo={fundo} />
             </g>
           </svg>
         </g>
