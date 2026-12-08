@@ -173,7 +173,8 @@ dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
    Molduras animadas do avatar (04/12/2026). Lista em src/lib/molduras.ts,
    desenho em src/components/conta/Avatar.tsx. --anel = espessura do anel.
    =========================================================================== */
-.moldura { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px; }
+/* antes (08/12/2026): sem "isolation". Agora os enfeites com z-index: -1 ficam atrás do avatar, mas dentro da moldura. */
+.moldura { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 9999px; isolation: isolate; }
 .moldura-anel {
   position: absolute; inset: 0; border-radius: 9999px; padding: var(--anel, 3px);
   background: #00ff88;
@@ -234,6 +235,164 @@ dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
 .enfeite-bandeirinhas { top: -16%; left: 8%; right: 8%; height: 24%; transform-origin: 50% 0; animation: moldura-balancar 2.4s ease-in-out infinite; }
 .enfeite-slime { inset: -10%; animation: girar 5s linear infinite; }
 .enfeite-slime > i { position: absolute; top: 0; left: 50%; width: 20%; height: 15%; margin-left: -10%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: #00ff88; box-shadow: inset -2px -2px 0 #00c46a; animation: moldura-quicar 0.6s ease-in-out infinite; }
+
+/* ===========================================================================
+   Molduras novas (08/12/2026): 42 no total, em 8 grupos. Anéis (.moldura-<id> .moldura-anel)
+   aparecem também no menu do topo; os enfeites (.enf-*) só no modo completo.
+   Quem ativou "reduzir movimento" vê tudo parado (bloco prefers-reduced-motion lá em cima).
+   =========================================================================== */
+.enf-svg { inset: -30%; width: 160%; height: 160%; overflow: visible; }
+.enf-atras { z-index: -1; }
+.enf-ponto { width: 7%; height: 7%; border-radius: 9999px; }
+.enf-svg .enf-gira, .enf-svg .enf-gira-inv, .enf-svg .enf-gira-lento, .enf-svg .enf-engrenagem,
+.enf-svg .enf-batida, .enf-svg .enf-patinha, .enf-svg .enf-fogos { transform-box: view-box; transform-origin: 50px 50px; }
+
+@keyframes enf-tremular { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes enf-piscar { 0%, 100% { transform: scale(0.3); opacity: 0.2; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes enf-subir { 0% { transform: translateY(0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-260%) scale(0.4); opacity: 0; } }
+@keyframes enf-raio { 0%, 100% { opacity: 0; stroke-dashoffset: 0; } 10% { opacity: 1; } 30% { opacity: 0.2; } 45% { opacity: 1; stroke-dashoffset: 40; } 60% { opacity: 0; } }
+@keyframes enf-vibrar { from { transform: scale(1.02); } to { transform: scale(1.07); } }
+@keyframes enf-balancar-asa { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes enf-flutuar { 0%, 100% { transform: translateY(-6%); } 50% { transform: translateY(6%); } }
+@keyframes enf-scanner { 0% { transform: translateY(0); } 100% { transform: translateY(1100%); } }
+@keyframes enf-batida { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.3); } 20% { transform: scale(1.05); } 30% { transform: scale(1.3); } }
+@keyframes enf-tremer { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 1px); } 75% { transform: translate(1px, 1px); } }
+@keyframes enf-cair-diagonal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(260%, 1500%) rotate(200deg); opacity: 0; } }
+@keyframes enf-confete { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(1700%) rotate(540deg); opacity: 0; } }
+@keyframes enf-fogos { 0%, 100% { transform: scale(0.2); opacity: 0; } 15% { opacity: 1; } 45% { transform: scale(1.15); opacity: 0; } }
+@keyframes enf-sugar { 0% { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
+@keyframes enf-brilho-lamina { 0%, 60%, 100% { transform: translateY(0); opacity: 0; } 5% { opacity: 0.9; } 55% { transform: translateY(100px); opacity: 0.9; } }
+@keyframes enf-levitar { 0%, 100% { transform: translate(-50%, -60%); } 50% { transform: translate(-50%, -30%); } }
+@keyframes enf-pendulo { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+@keyframes enf-pincel { 0% { stroke-dashoffset: 346; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes enf-glitch { 0%, 88%, 100% { transform: none; clip-path: none; } 90% { transform: translateX(3%) skewX(-8deg); clip-path: inset(10% 0 55% 0); } 93% { transform: translateX(-3%) skewX(6deg); clip-path: inset(50% 0 10% 0); } 96% { transform: translateX(1%); clip-path: none; } }
+@keyframes enf-codigo { from { transform: translateY(-100%); } to { transform: translateY(130%); } }
+@keyframes enf-eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@keyframes enf-zzz { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 1; } 40% { transform: translate(40%, -80%) scale(0.9); } 70% { transform: translate(-10%, -160%) scale(1.1); opacity: 1; } 100% { transform: translate(50%, -240%) scale(1.3); opacity: 0; } }
+@keyframes enf-oculos { 0% { transform: translateY(-40px); opacity: 0; } 18% { transform: translateY(0); opacity: 1; } 85% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes enf-spinner { 0% { stroke-dasharray: 10 342; } 50% { stroke-dasharray: 220 132; stroke: #a855f7; } 100% { stroke-dasharray: 10 342; } }
+@keyframes enf-girar-filtro { to { filter: hue-rotate(360deg); } }
+@keyframes enf-slime { 0%, 100% { border-radius: 50%; transform: scale(1, 1); } 25% { border-radius: 52% 48% 46% 54% / 54% 52% 48% 46%; transform: scale(1.05, 0.95); } 50% { border-radius: 46% 54% 52% 48% / 48% 46% 54% 52%; transform: scale(0.97, 1.03); } 75% { border-radius: 54% 46% 48% 52% / 46% 54% 52% 48%; transform: scale(1.03, 0.97); } }
+@keyframes enf-brilho-metal { 0%, 70% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
+@keyframes enf-tremor-raiva { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1px, 0); } 75% { transform: translate(-1px, 0); } }
+
+/* --- anéis (aparecem também no menu do topo) --- */
+.moldura-dourado .moldura-anel::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent); animation: enf-brilho-metal 3s ease-in-out infinite; }
+.moldura-tempestade .moldura-anel { background: conic-gradient(#38bdf8, #818cf8, #1e1b4b, #38bdf8, #a78bfa, #38bdf8); animation: girar 1.6s linear infinite; }
+.moldura-tempestade { box-shadow: 0 0 14px rgb(56 189 248 / 0.5); }
+.moldura-aura-ki .moldura-anel { background: conic-gradient(#facc15, #fff7ae, #f59e0b, #facc15); animation: girar 1s linear infinite; }
+.moldura-aura-ki { box-shadow: 0 0 18px rgb(250 204 21 / 0.7); }
+.moldura-hud .moldura-anel { background: #22d3ee; }
+.moldura-hud { box-shadow: 0 0 12px rgb(34 211 238 / 0.5); }
+.moldura-dragao .moldura-anel { background: conic-gradient(#7c3aed, #fbbf24, #6d28d9, #a78bfa, #7c3aed); animation: girar 5s linear infinite; }
+.moldura-dragao { box-shadow: 0 0 14px rgb(124 58 237 / 0.5); }
+.moldura-vampiro .moldura-anel { background: conic-gradient(#7f1d1d, #ef4444, #450a0a, #b91c1c, #7f1d1d); animation: girar 6s linear infinite; }
+.moldura-vampiro { box-shadow: 0 0 14px rgb(239 68 68 / 0.45); }
+.moldura-runas .moldura-anel { background: #10b981; }
+.moldura-runas { box-shadow: 0 0 12px rgb(16 185 129 / 0.6); }
+.moldura-raiva .moldura-anel { background: #ef4444; }
+.moldura-raiva { animation: moldura-pulsar-raiva 0.9s ease-in-out infinite, enf-tremor-raiva 0.15s linear infinite; }
+@keyframes moldura-pulsar-raiva { 0%, 100% { box-shadow: 0 0 4px rgb(239 68 68 / 0.4); } 50% { box-shadow: 0 0 20px rgb(239 68 68 / 0.9); } }
+.moldura-rgb .moldura-anel { background: conic-gradient(#ff0040, #ff8a00, #ffe600, #00ff88, #00c8ff, #7a5cff, #ff00c8, #ff0040); animation: girar 2s linear infinite; }
+.moldura-rgb { box-shadow: 0 0 14px rgb(0 255 136 / 0.5); animation: enf-girar-filtro 4s linear infinite; }
+.moldura-coracoes { animation: moldura-pulsar-rosa 1.4s ease-in-out infinite; }
+@keyframes moldura-pulsar-rosa { 0%, 100% { box-shadow: 0 0 6px rgb(236 72 153 / 0.4); } 50% { box-shadow: 0 0 18px rgb(236 72 153 / 0.9); } }
+.moldura-slime .moldura-anel { animation: enf-slime 2.2s ease-in-out infinite; }
+.moldura-cristal .moldura-anel { background: conic-gradient(#2dd4bf, #ccfbf1, #0d9488, #5eead4, #2dd4bf); animation: girar 6s linear infinite; }
+.moldura-cristal { box-shadow: 0 0 12px rgb(45 212 191 / 0.5); }
+.moldura-portal .moldura-anel { background: conic-gradient(#7c3aed, #22d3ee, #c4b5fd, #7c3aed); animation: girar 2s linear infinite; }
+.moldura-portal { box-shadow: 0 0 16px rgb(124 58 237 / 0.55); }
+.moldura-grimorio .moldura-anel { background: conic-gradient(#8a6508, #e8b923, #fdf6e3, #b8860b, #8a6508); animation: girar 8s linear infinite; }
+.moldura-espadas .moldura-anel { background: conic-gradient(#94a3b8, #f8fafc, #64748b, #e2e8f0, #94a3b8); animation: girar 5s linear infinite; }
+.moldura-espadas { box-shadow: 0 0 12px rgb(226 232 240 / 0.4); }
+.moldura-manga .moldura-anel { background: radial-gradient(#111 32%, transparent 36%) 0 0 / 4px 4px, #f5f5f5; }
+.moldura-marca-pagina .moldura-anel { background: conic-gradient(#b8860b, #ffe680, #b8860b, #ffd166, #b8860b); }
+.moldura-sumi-e .moldura-anel { background: #171717; }
+.moldura-sumi-e { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
+.moldura-sistema .moldura-anel { background: #3b82f6; animation: enf-glitch 3s steps(1) infinite; }
+.moldura-sistema { box-shadow: 0 0 14px rgb(59 130 246 / 0.7); }
+.moldura-reator .moldura-anel { background: repeating-conic-gradient(#27272a 0 24deg, #1aff6e 24deg 30deg); animation: girar 6s steps(12) infinite; }
+.moldura-reator { animation: moldura-pulsar 1.6s ease-in-out infinite; }
+.moldura-codigo .moldura-anel { background: #14532d; }
+.moldura-codigo { box-shadow: 0 0 12px rgb(34 197 94 / 0.5); }
+.moldura-equalizador .moldura-anel { background: conic-gradient(#a855f7, #22d3ee, #a855f7); animation: girar 3s linear infinite; }
+.moldura-eclipse .moldura-anel { background: #050505; }
+.moldura-eclipse { box-shadow: 0 0 10px rgb(249 115 22 / 0.8), 0 0 24px rgb(249 115 22 / 0.35); }
+.moldura-afk .moldura-anel { background: #93c5fd; }
+.moldura-oculos .moldura-anel { background: #a3a3a3; }
+.moldura-carregando .moldura-anel { background: #334155; }
+.moldura-confuso .moldura-anel { background: conic-gradient(#f472b6, #facc15, #60a5fa, #f472b6); animation: girar 5s linear infinite; }
+
+/* --- enfeites --- */
+.enf-chamas { inset: -12%; border-radius: 9999px; background: radial-gradient(circle, transparent 56%, rgb(255 109 0 / 0.7) 64%, rgb(255 61 0 / 0.35) 70%, transparent 76%); animation: enf-tremular 0.6s ease-in-out infinite; }
+.enf-chamas-raiva { background: radial-gradient(circle, transparent 58%, rgb(239 68 68 / 0.65) 66%, transparent 76%); }
+.enf-subir { animation: enf-subir 2.2s ease-out infinite; }
+.enf-nevoa { left: 0; right: 0; bottom: -14%; height: 40%; border-radius: 9999px; filter: blur(4px); animation: enf-tremular 3s ease-in-out infinite; }
+.enf-nevoa-gelo { background: radial-gradient(ellipse at 50% 60%, rgb(159 232 255 / 0.75), transparent 70%); }
+.enf-nevoa-halloween { background: radial-gradient(ellipse at 35% 60%, rgb(147 51 234 / 0.7), transparent 60%), radial-gradient(ellipse at 70% 60%, rgb(249 115 22 / 0.55), transparent 60%); }
+.enf-floco { color: #e0f7ff; text-shadow: 0 0 4px #9fe8ff; }
+.enf-nebulosa { inset: -16%; border-radius: 9999px; background: conic-gradient(#7b5cff, #4fc3ff, #ff6ad5, #1e1b4b, #7b5cff); filter: blur(5px); opacity: 0.85; animation: girar 9s linear infinite; }
+.enf-piscar { animation: enf-piscar 1.8s ease-in-out infinite; box-shadow: 0 0 6px currentColor; }
+.enf-cadente { top: -6%; left: -20%; width: 30%; height: 2px; background: linear-gradient(90deg, transparent, #fff); border-radius: 2px; transform: rotate(25deg); animation: enf-cadente 4s ease-in infinite; }
+@keyframes enf-cadente { 0%, 70% { transform: translate(0, 0) rotate(25deg); opacity: 0; } 75% { opacity: 1; } 100% { transform: translate(300%, 200%) rotate(25deg); opacity: 0; } }
+.enf-raios { filter: drop-shadow(0 0 3px #818cf8); }
+.enf-raio { stroke-dasharray: 30 6 12 4; animation: enf-raio 0.9s steps(2) infinite; }
+.enf-raio-2 { animation-duration: 1.3s; animation-delay: 0.3s; }
+.enf-faisca { width: 5%; height: 5%; animation: enf-piscar 0.5s steps(2) infinite; }
+.enf-aura { left: -18%; right: -18%; top: -34%; bottom: -10%; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 60%, rgb(250 204 21 / 0.8) 38%, rgb(250 204 21 / 0.3) 55%, transparent 70%); filter: blur(2px); animation: enf-vibrar 0.15s ease-in-out infinite alternate; }
+.enf-linha-subir { width: 3%; height: 24%; border-radius: 2px; background: linear-gradient(to top, transparent, #fde047); animation: enf-subir 0.9s linear infinite; }
+.enf-svg .enf-gira { animation: girar 6s linear infinite; }
+.enf-svg .enf-gira-inv { animation: girar 9s linear infinite reverse; }
+.enf-svg .enf-gira-lento { animation: girar 14s linear infinite; }
+.enf-barra-dados { animation: enf-piscar 1.2s steps(3) infinite; }
+.enf-scanner { inset: 6%; border-radius: 9999px; overflow: hidden; }
+.enf-scanner > i { position: absolute; left: 0; right: 0; top: 0; height: 8%; background: linear-gradient(to bottom, transparent, rgb(34 211 238 / 0.7), transparent); animation: enf-scanner 2.4s ease-in-out infinite alternate; }
+.enf-olho { animation: enf-tremular 1.4s ease-in-out infinite; }
+.enf-nevoa-vermelha { inset: -14%; border-radius: 9999px; background: radial-gradient(circle, rgb(220 38 38 / 0.55) 45%, transparent 70%); filter: blur(4px); animation: enf-tremular 2.2s ease-in-out infinite; }
+.enf-asa { transform-box: fill-box; transform-origin: 100% 60%; animation: enf-balancar-asa 2.4s ease-in-out infinite; }
+.enf-gota-cair { width: 5%; height: 7%; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; animation: moldura-cair 2.4s ease-in infinite; }
+.enf-runas { filter: drop-shadow(0 0 4px #10b981); }
+.enf-flutuar-luz { width: 5%; height: 5%; box-shadow: 0 0 8px currentColor; animation: enf-flutuar 3s ease-in-out infinite, enf-piscar 3s ease-in-out infinite; }
+.enf-patinha { animation: enf-balancar-asa 1.6s ease-in-out infinite; transform-origin: 92px 96px !important; }
+.enf-gotinha { width: 6%; height: 6%; animation: moldura-quicar 0.8s ease-in-out infinite; }
+.enf-ecg { stroke-dasharray: 60; animation: enf-pincel 1.6s linear infinite; }
+.enf-svg .enf-batida { transform-origin: 92px 4px; animation: enf-batida 1.1s ease-in-out infinite; }
+.enf-pixel { width: 6%; height: 6%; border-radius: 0; animation: enf-piscar 1.2s steps(2) infinite; }
+.enf-luz-a { animation: enf-piscar 1s steps(1) infinite; }
+.enf-luz-b { animation: enf-piscar 1s steps(1) infinite 0.5s; }
+.enf-svg .enf-fogos { animation: enf-fogos 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.enf-confete { width: 4%; height: 7%; border-radius: 1px; animation: enf-confete 2.6s linear infinite; }
+.enf-serpentinas { animation: enf-flutuar 3s ease-in-out infinite, enf-girar-filtro 6s linear infinite; }
+.enf-flutuar { animation: enf-flutuar 2.6s ease-in-out infinite; }
+.enf-petala { width: 6%; height: 6%; border-radius: 0 100% 0 100%; animation: enf-cair-diagonal 3.6s linear infinite; }
+.enf-vortice { inset: -20%; border-radius: 9999px; background: repeating-conic-gradient(from 0deg, #7c3aed 0 20deg, #22d3ee 20deg 30deg, #1e1b4b 30deg 45deg); -webkit-mask: radial-gradient(circle, transparent 30%, #000 45%, #000 60%, transparent 71%); mask: radial-gradient(circle, transparent 30%, #000 45%, #000 60%, transparent 71%); filter: blur(1.5px); animation: girar 2.5s linear infinite; }
+.enf-sugar { width: 5%; height: 5%; animation: enf-sugar 2.2s ease-in infinite; }
+.enf-brilho-lamina { transform-box: view-box; animation: enf-brilho-lamina 2.4s ease-in-out infinite; }
+.enf-glifo { color: #ffd166; text-shadow: 0 0 6px #e8b923; }
+.enf-cristal { width: 12%; height: 18%; filter: drop-shadow(0 0 4px #2dd4bf); animation: enf-levitar 2.6s ease-in-out infinite; }
+.enf-cristal > svg { width: 100%; height: 100%; }
+.enf-linhas-impacto { animation: enf-tremer 0.12s steps(2) infinite; }
+.enf-onomatopeia { font-weight: 900; color: #fff; -webkit-text-stroke: 1px #000; paint-order: stroke; transform: rotate(-10deg); animation: enf-tremer 0.2s steps(2) infinite; }
+.enf-svg .enf-pendulo { transform-box: view-box; transform-origin: 76px 20px; animation: enf-pendulo 2s ease-in-out infinite; }
+.enf-tinta { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.7)); }
+.enf-svg .enf-pincel { stroke-dasharray: 346; transform-box: view-box; transform-origin: 50px 50px; transform: rotate(-90deg); animation: enf-pincel 4s ease-in-out infinite; }
+.enf-svg .enf-pincel-2 { animation-delay: 0.4s; }
+.enf-respingo { width: 6%; height: 6%; animation: enf-tremular 1.4s ease-in-out infinite; }
+.enf-glitch { animation: enf-glitch 3s steps(1) infinite; filter: drop-shadow(0 0 3px #3b82f6); }
+.enf-level-up { transform: translateX(-50%); white-space: nowrap; font-weight: 900; letter-spacing: 0.12em; color: #93c5fd; text-shadow: 0 0 6px #3b82f6; animation: enf-piscar-texto 2s steps(1) infinite; }
+@keyframes enf-piscar-texto { 0%, 70% { opacity: 1; } 75%, 80% { opacity: 0.2; } 85% { opacity: 1; } }
+.enf-svg .enf-engrenagem { animation: girar 8s steps(24) infinite; }
+.enf-codigo { inset: -14%; border-radius: 9999px; overflow: hidden; -webkit-mask: radial-gradient(circle, transparent 56%, #000 60%, #000 68%, transparent 72%); mask: radial-gradient(circle, transparent 56%, #000 60%, #000 68%, transparent 72%); }
+.enf-codigo > i { position: absolute; top: 0; font-style: normal; font-family: monospace; line-height: 1; color: #4ade80; text-shadow: 0 0 4px #22c55e; writing-mode: vertical-rl; animation: enf-codigo 2.4s linear infinite; }
+.enf-eq { inset: 0; }
+.enf-eq > i { position: absolute; left: 49%; top: -16%; width: 3%; height: 13%; border-radius: 2px; transform-origin: 50% 100%; animation: enf-eq 0.8s ease-in-out infinite; }
+.enf-acrecao { inset: -18%; border-radius: 9999px; background: conic-gradient(transparent, #f97316, #fff7ed, #f97316, transparent 45%, #c2410c, #fdba74, transparent 90%); -webkit-mask: radial-gradient(circle, transparent 52%, #000 58%, #000 64%, transparent 72%); mask: radial-gradient(circle, transparent 52%, #000 58%, #000 64%, transparent 72%); filter: blur(1.5px) brightness(1.2); animation: girar 4s linear infinite, enf-tremular 2s ease-in-out infinite; }
+.enf-zzz { font-weight: 900; color: #bfdbfe; animation: enf-zzz 3s ease-in-out infinite; opacity: 0; }
+.enf-svg .enf-oculos { transform-box: view-box; animation: enf-oculos 5s cubic-bezier(0.3, 1.4, 0.6, 1) infinite; }
+.enf-brilho-pixel { animation: enf-piscar-texto 5s steps(1) infinite; }
+.enf-svg .enf-spinner { animation: enf-spinner 1.6s ease-in-out infinite; }
+.enf-wifi { animation: enf-piscar-texto 1.2s steps(1) infinite; }
+.enf-interrogacao { font-weight: 900; text-shadow: 0 0 4px rgb(0 0 0 / 0.6); transform-origin: 50% 100%; animation: moldura-balancar 1.4s ease-in-out infinite; }
 
 /* ===========================================================================
    Site como app no celular (04/12/2026): barra fixa embaixo, gaveta do menu e

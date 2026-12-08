@@ -7,7 +7,8 @@ import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 // import { AVATARES, urlDoAvatar, type IdAvatar } from "@/lib/avatares"; // antes de 08/12/2026
 import { avatarValido, urlDoAvatar } from "@/lib/avatares";
-import { MOLDURAS } from "@/lib/molduras";
+import { MOLDURAS, comoLiberar, progressoDasEstatisticas, situacaoMoldura } from "@/lib/molduras";
+import { dadosDeConquistas } from "@/lib/conquistas-servidor";
 import { apagarFoto, storageConfigurado } from "@/lib/storage";
 
 type Resultado = { ok: true } | { ok: false; erro: string };
@@ -32,6 +33,9 @@ export async function escolherMoldura(id: string): Promise<Resultado> {
   const sessao = await sessaoAtual();
   if (!sessao) return { ok: false, erro: "Entre na sua conta para mudar a moldura." };
   if (!MOLDURAS.some((m) => m.id === id)) return { ok: false, erro: "Moldura inválida." };
+  // 08/12/2026: molduras travadas por nível ou meta. O servidor confere de novo (não confia no navegador).
+  const { estatisticas } = await dadosDeConquistas(sessao.user.id);
+  if (!situacaoMoldura(id, progressoDasEstatisticas(estatisticas)).liberada) return { ok: false, erro: comoLiberar(id) };
 
   await prisma.user.update({ where: { id: sessao.user.id }, data: { moldura: id } });
 

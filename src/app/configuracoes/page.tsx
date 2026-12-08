@@ -15,6 +15,7 @@ import { perfilEhPublico } from "@/lib/jogador-publico";
 import { mensagemConvite } from "@/lib/conquistas";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import { nivelDoXp } from "@/lib/jogador";
+import { progressoDasEstatisticas } from "@/lib/molduras";
 
 export const metadata: Metadata = { title: "Configurações", robots: { index: false, follow: false } };
 
@@ -76,7 +77,14 @@ export default async function Page(props: PageProps<"/configuracoes">) {
           {aba === "perfil" && (
             <>
               {/* <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} /> antes da Aparência */}
-              <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} moldura={u?.moldura ?? null} bancoPronto={bancoConfigurado} />
+              {/* antes (08/12/2026): sem progresso={...}; agora as molduras travam por nível ou meta */}
+              <SecaoFoto
+                foto={u?.image ?? null}
+                classe={inicial.classe}
+                moldura={u?.moldura ?? null}
+                bancoPronto={bancoConfigurado}
+                progresso={r ? progressoDasEstatisticas(r.estatisticas) : undefined}
+              />
             </>
           )}
           {aba === "notificacoes" ? (

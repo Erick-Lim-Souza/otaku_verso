@@ -10,7 +10,17 @@ import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 import { authClient } from "@/lib/auth-client";
 // import { AVATARES, urlDoAvatar } from "@/lib/avatares"; // antes de 08/12/2026
 import { AVATARES, RACAS_AVATAR, avatarValido, urlDoAvatar } from "@/lib/avatares";
-import { GRUPOS_MOLDURA, MOLDURAS, molduraValida, type GrupoMoldura } from "@/lib/molduras";
+// antes (08/12/2026): import { GRUPOS_MOLDURA, MOLDURAS, molduraValida, type GrupoMoldura } from "@/lib/molduras";
+import {
+  GRUPOS_MOLDURA,
+  MOLDURAS,
+  PROGRESSO_VAZIO,
+  comoLiberar,
+  molduraValida,
+  situacaoMoldura,
+  type GrupoMoldura,
+  type ProgressoMoldura,
+} from "@/lib/molduras";
 import { escolherAvatar, escolherMoldura } from "@/app/acoes/aparencia";
 
 // Seção "Foto de perfil" das configurações: escolher, pré-visualizar, salvar e remover.
@@ -24,18 +34,21 @@ export default function SecaoFoto({
   classe,
   moldura = null,
   bancoPronto,
+  progresso = PROGRESSO_VAZIO,
 }: {
   foto: string | null;
   classe: string;
   moldura?: string | null;
   bancoPronto: boolean;
+  /** Nível e metas do jogador: destravam molduras (08/12/2026) */
+  progresso?: ProgressoMoldura;
 }) {
   const router = useRouter();
   const { refetch } = authClient.useSession(); // atualiza o avatar do menu do topo depois de salvar
   const [salvando, iniciar] = useTransition();
   const [molduraAtual, setMolduraAtual] = useState(molduraValida(moldura));
   const [molduraEscolhida, setMolduraEscolhida] = useState(molduraValida(moldura));
-  const [aba, setAba] = useState<GrupoMoldura>(MOLDURAS.find((m) => m.id === molduraValida(moldura))?.grupo ?? "Clássicas");
+  const [aba, setAba] = useState<GrupoMoldura>(MOLDURAS.find((m) => m.id === molduraValida(moldura))?.grupo ?? GRUPOS_MOLDURA[0]);
   const [avatarEscolhido, setAvatarEscolhido] = useState<string | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const [atual, setAtual] = useState(foto);
@@ -119,6 +132,8 @@ export default function SecaoFoto({
       refetch();
     });
   }
+
+  const escolhidaLiberada = situacaoMoldura(molduraEscolhida, progresso).liberada;
 
   // Prévia: o avatar que vai ficar (escolhido agora ou o atual) dentro da moldura escolhida
   // const fotoPrevia = avatarEscolhido ? `/avatares/${avatarEscolhido}.svg` : atual; // antes de 08/12/2026
@@ -221,6 +236,9 @@ export default function SecaoFoto({
       <div className="mt-8 border-t border-borda pt-6">
         <h3 className="text-sm font-extrabold tracking-[0.06em] text-texto">MOLDURA DO AVATAR</h3>
         <p className="mt-1.5 text-sm text-suave">Ela aparece no seu perfil. No menu do topo aparece só o anel colorido.</p>
+        <p className="mt-1 text-sm text-suave">
+          Molduras com 🔒 destravam ao subir de nível ou ao bater uma meta. Você pode ver a prévia de todas. Seu nível: {progresso.nivel}.
+        </p>
         <div className="mt-5 flex flex-wrap items-center gap-8">
           <div className="grid h-[150px] w-[150px] shrink-0 place-items-center">
             <Avatar foto={fotoPrevia} classe={classe} tamanho={104} moldura={molduraEscolhida} />
@@ -243,25 +261,38 @@ export default function SecaoFoto({
               ))}
             </div>
             <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-3">
-              {MOLDURAS.filter((m) => m.grupo === aba).map((m) => (
+              {MOLDURAS.filter((m) => m.grupo === aba).map((m) => {
+                const sit = situacaoMoldura(m.id, progresso);
+                return (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setMolduraEscolhida(m.id)}
                   disabled={!bancoPronto}
                   aria-pressed={molduraEscolhida === m.id}
-                  className={`flex flex-col items-center gap-2 rounded-xl border px-2 pb-2 pt-3 text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
+                  aria-label={sit.liberada ? m.nome : `${m.nome} (bloqueada: ${sit.falta})`}
+                  className={`relative flex flex-col items-center gap-2 rounded-xl border px-2 pb-2 pt-3 text-center text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
                     molduraEscolhida === m.id ? "border-neon bg-neon/10 text-neon" : "border-borda text-suave"
                   }`}
                 >
-                  <Avatar foto={fotoPrevia} classe={classe} tamanho={48} moldura={m.id} />
+                  <span className={sit.liberada ? "" : "opacity-60 grayscale-[60%]"}>
+                    <Avatar foto={fotoPrevia} classe={classe} tamanho={48} moldura={m.id} />
+                  </span>
                   {m.nome}
+                  {!sit.liberada && (
+                    <span className="text-[10px] font-extrabold text-suave">
+                      <span aria-hidden="true">🔒 </span>
+                      {sit.falta}
+                    </span>
+                  )}
                 </button>
-              ))}
+                );
+              })}
             </div>
             {molduraEscolhida !== molduraAtual && (
-              <div className="mt-4 flex flex-wrap gap-3">
-                <button type="button" className={estiloBotao} onClick={usarMoldura} disabled={!bancoPronto || salvando}>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {!escolhidaLiberada && <p className="w-full text-sm font-bold text-suave">🔒 {comoLiberar(molduraEscolhida)}</p>}
+                <button type="button" className={estiloBotao} onClick={usarMoldura} disabled={!bancoPronto || salvando || !escolhidaLiberada}>
                   Usar esta moldura
                 </button>
                 <button type="button" className={estiloBotaoSecundario} onClick={() => setMolduraEscolhida(molduraAtual)}>
