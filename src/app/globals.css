@@ -293,8 +293,8 @@ dialog.modal-aviso[open] { animation: surgir 0.25s ease-out both; }
 .moldura-raiva .moldura-anel { background: #ef4444; }
 .moldura-raiva { animation: moldura-pulsar-raiva 0.9s ease-in-out infinite, enf-tremor-raiva 0.15s linear infinite; }
 @keyframes moldura-pulsar-raiva { 0%, 100% { box-shadow: 0 0 4px rgb(239 68 68 / 0.4); } 50% { box-shadow: 0 0 20px rgb(239 68 68 / 0.9); } }
-.moldura-rgb .moldura-anel { background: conic-gradient(#ff0040, #ff8a00, #ffe600, #00ff88, #00c8ff, #7a5cff, #ff00c8, #ff0040); animation: girar 2s linear infinite; }
-.moldura-rgb { box-shadow: 0 0 14px rgb(0 255 136 / 0.5); animation: enf-girar-filtro 4s linear infinite; }
+.moldura-rgb .moldura-anel { background: conic-gradient(#ff0040, #ff8a00, #ffe600, #00ff88, #00c8ff, #7a5cff, #ff00c8, #ff0040); animation: girar 2s linear infinite, enf-girar-filtro 4s linear infinite; }
+.moldura-rgb { box-shadow: 0 0 14px rgb(0 255 136 / 0.5); }
 .moldura-coracoes { animation: moldura-pulsar-rosa 1.4s ease-in-out infinite; }
 @keyframes moldura-pulsar-rosa { 0%, 100% { box-shadow: 0 0 6px rgb(236 72 153 / 0.4); } 50% { box-shadow: 0 0 18px rgb(236 72 153 / 0.9); } }
 .moldura-slime .moldura-anel { animation: enf-slime 2.2s ease-in-out infinite; }
