@@ -16,6 +16,8 @@ import { amigosDe, relacaoCom } from "@/lib/amizade-servidor";
 import { favoritosDoJogador } from "@/lib/personagens-servidor";
 import { nivelDoXp } from "@/lib/jogador";
 import { jogadorPorId, listaPublica, perfilEhPublico } from "@/lib/jogador-publico";
+import SeloModerador from "@/components/comunidade/SeloModerador"; // 08/12/2026
+import { ehModerador } from "@/lib/moderadores";
 import { COR_STATUS, nomeStatus } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
 import { OG_BASE } from "@/lib/site";
@@ -63,7 +65,8 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
   // Favoritos, amigos e o botão de amizade (04/12/2026)
   // antes (08/12/2026): sem a vitrine (capa, Top 5 obras e conquistas em destaque)
   const verAdulto = podeVerAdulto(sessao?.user);
-  const [dados, lista, favoritos, amigos, relacao, vitrine] = await Promise.all([
+  // antes (08/12/2026): sem moderador (selo "Moderador" ao lado do nome)
+  const [dados, lista, favoritos, amigos, relacao, vitrine, moderador] = await Promise.all([
     conquistasDoJogador(id),
     // listaPublica(id), // antes de 08/12/2026
     listaPublica(id, 12, verAdulto), // capas +18 só para quem pode ver
@@ -71,6 +74,7 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
     amigosDe(id, { limite: 30, soPublicos: true }),
     sessao && !ehDono ? relacaoCom(sessao.user.id, id) : null,
     vitrineDe(id),
+    ehModerador(id),
   ]);
   const resumo = dados.estatisticas;
   const n = nivelDoXp(resumo.xp);
@@ -96,7 +100,11 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
         <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
           <Avatar foto={jogador.image} classe={jogador.classe} tamanho={112} moldura={jogador.moldura} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
+            {/* antes (08/12/2026): só o <p> JOGADOR · NÍVEL, sem o selo de Moderador */}
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
+              {moderador && <SeloModerador grande />}
+            </div>
             <h1 className="truncate font-display text-[48px] leading-none tracking-[0.03em] md:text-[56px]">{jogador.name}</h1>
             <p className="text-sm text-suave">
               {[jogador.raca, jogador.classe].filter(Boolean).join(" · ") || "Sem classe"}
@@ -158,7 +166,11 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
               <li key={a.id}>
                 <Link href={`/jogador/${a.id}`} className="flex items-center gap-3 rounded-xl border border-borda bg-painel p-3 transition hover:border-neon/60 hover:text-neon">
                   <Avatar foto={a.image} classe={a.classe} tamanho={36} moldura={a.moldura} simples />
-                  <span className="truncate text-sm font-bold">{a.name}</span>
+                  {/* antes (08/12/2026): só o nome, sem o selo de Moderador */}
+                  <span className="flex min-w-0 flex-col items-start gap-0.5">
+                    <span className="max-w-full truncate text-sm font-bold">{a.name}</span>
+                    {a.moderador && <SeloModerador />}
+                  </span>
                 </Link>
               </li>
             ))}

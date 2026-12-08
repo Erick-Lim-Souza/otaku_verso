@@ -9,7 +9,8 @@ export type ComentarioTela = {
   texto: string;
   spoiler: boolean;
   criadoEm: string; // ISO
-  autor: { id: string; nome: string; foto: string | null; classe: string | null; moldura: string | null; nivel: number };
+  // moderador desde 08/12/2026 (selo "Moderador"); o e-mail do autor nunca vai para a tela
+  autor: { id: string; nome: string; foto: string | null; classe: string | null; moldura: string | null; nivel: number; moderador: boolean };
   meu: boolean;
   denunciei: boolean;
 };
@@ -59,7 +60,8 @@ export async function comentariosDe(alvoTipo: AlvoTipo, alvoId: number, meuId: s
         texto: true,
         spoiler: true,
         createdAt: true,
-        user: { select: { id: true, name: true, image: true, classe: true, moldura: true } },
+        // antes (08/12/2026): sem email; o email só serve para o selo de Moderador (ehAdmin) e não sai daqui
+        user: { select: { id: true, name: true, image: true, classe: true, moldura: true, email: true } },
         denuncias: meuId ? { where: { userId: meuId }, select: { userId: true } } : false,
       },
     });
@@ -69,7 +71,7 @@ export async function comentariosDe(alvoTipo: AlvoTipo, alvoId: number, meuId: s
       texto: l.texto,
       spoiler: l.spoiler,
       criadoEm: l.createdAt.toISOString(),
-      autor: { id: l.user.id, nome: l.user.name, foto: l.user.image, classe: l.user.classe, moldura: l.user.moldura, nivel: niveis[l.user.id] ?? 1 },
+      autor: { id: l.user.id, nome: l.user.name, foto: l.user.image, classe: l.user.classe, moldura: l.user.moldura, nivel: niveis[l.user.id] ?? 1, moderador: ehAdmin(l.user.email) },
       meu: l.user.id === meuId,
       denunciei: Array.isArray(l.denuncias) && l.denuncias.length > 0,
     }));

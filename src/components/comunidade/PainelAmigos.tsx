@@ -7,6 +7,7 @@ import { desfazerAmizade, responderPedido } from "@/app/acoes/amizade";
 import Avatar from "@/components/conta/Avatar";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 import type { JogadorResumo } from "@/lib/amizade-servidor";
+import SeloModerador from "./SeloModerador"; // 08/12/2026
 import { nivelDoXp } from "@/lib/jogador";
 import { conferirConquistas, PEDIDOS_DE_AMIZADE } from "@/lib/janelas";
 
@@ -94,6 +95,11 @@ export default function PainelAmigos({
                 {/* antes: <span className="truncate font-bold">{a.name}</span> */}
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-bold transition">{a.name}</span>
+                  {a.moderador && (
+                    <span className="mt-0.5">
+                      <SeloModerador />
+                    </span>
+                  )}
                   {xp[a.id] !== undefined && <span className="text-xs font-bold text-neon/80">Nível {nivelDoXp(xp[a.id]).nivel}</span>}
                 </span>
               </Link>

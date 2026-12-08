@@ -1,12 +1,14 @@
 // Amizades (04/12/2026, SQL 006). Leituras no servidor; sem a tabela ainda, tudo volta vazio.
 // Uma amizade é uma linha só: "de" pediu para "para". PENDENTE até "para" aceitar; ACEITA depois.
+import { ehAdmin } from "./comentarios-servidor"; // selo "Moderador" (08/12/2026)
 import { bancoConfigurado, prisma } from "./db";
 
 export type Relacao = "nenhuma" | "enviada" | "recebida" | "amigos";
 
 const JOGADOR = { id: true, name: true, image: true, classe: true, moldura: true } as const;
 
-export type JogadorResumo = { id: string; name: string; image: string | null; classe: string | null; moldura: string | null };
+// moderador desde 08/12/2026 (selo "Moderador" na lista de amigos)
+export type JogadorResumo = { id: string; name: string; image: string | null; classe: string | null; moldura: string | null; moderador?: boolean };
 
 async function seguro<T>(fn: () => Promise<T>, padrao: T): Promise<T> {
   if (!bancoConfigurado) return padrao;
@@ -62,8 +64,13 @@ export async function amigosDe(userId: string, { limite = 60, soPublicos = false
       },
       orderBy: { updatedAt: "desc" },
       take: limite,
-      select: { deId: true, de: { select: JOGADOR }, para: { select: JOGADOR } },
+      // antes (08/12/2026): de/para com JOGADOR e o retorno direto. Agora lê o email só para o selo
+      // de Moderador e devolve sem ele (o e-mail nunca vai para a tela).
+      select: { deId: true, de: { select: { ...JOGADOR, email: true } }, para: { select: { ...JOGADOR, email: true } } },
     });
-    return linhas.map((l) => (l.deId === userId ? l.para : l.de));
+    return linhas.map((l) => {
+      const { email, ...jogador } = l.deId === userId ? l.para : l.de;
+      return { ...jogador, moderador: ehAdmin(email) };
+    });
   }, []);
 }

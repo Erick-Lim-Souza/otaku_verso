@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { apagarComentario, comentar, denunciarComentario } from "@/app/acoes/comentarios";
 import Avatar from "@/components/conta/Avatar";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
+import SeloModerador from "./SeloModerador"; // 08/12/2026
 import { LIMITE_COMENTARIO, validarComentario, type AlvoTipo } from "@/lib/comentarios";
 import type { ComentarioTela } from "@/lib/comentarios-servidor";
 import { conferirConquistas } from "@/lib/janelas";
@@ -40,12 +41,14 @@ export default function Comentarios({
   titulo,
   inicial,
   logado,
+  moderador = false,
 }: {
   alvoTipo: AlvoTipo;
   alvoId: number;
   titulo: string;
   inicial: ComentarioTela[];
   logado: boolean;
+  moderador?: boolean; // 08/12/2026: quem está vendo é moderador (pode apagar qualquer comentário)
 }) {
   const router = useRouter();
   const caminho = usePathname();
@@ -187,6 +190,7 @@ export default function Comentarios({
                     {c.autor.nome}
                   </Link>
                   <span className="rounded-md bg-neon/15 px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.06em] text-neon">NÍV. {c.autor.nivel}</span>
+                  {c.autor.moderador && <SeloModerador />}
                   <span className="text-xs text-apagado" suppressHydrationWarning>
                     {haQuanto(c.criadoEm)}
                   </span>
@@ -194,7 +198,8 @@ export default function Comentarios({
                 <TextoComSpoiler texto={c.texto} spoiler={c.spoiler} />
                 {logado && (
                   <div className="mt-2 flex gap-3 text-xs font-bold">
-                    {c.meu ? (
+                    {/* antes (08/12/2026): {c.meu ? ( — agora o moderador também vê "Apagar" nos comentários dos outros */}
+                    {c.meu || moderador ? (
                       <button type="button" onClick={() => apagar(c.id)} disabled={enviando} className="text-apagado transition hover:text-red-300">
                         Apagar
                       </button>

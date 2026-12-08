@@ -5,6 +5,7 @@ import Link from "next/link";
 // import { useRouter } from "next/navigation";
 import { usePathname, useRouter } from "next/navigation";
 import { meusPedidosDeAmizade } from "@/app/acoes/amizade";
+import { souModerador } from "@/app/acoes/comentarios"; // link "Moderação" (08/12/2026)
 import { authClient } from "@/lib/auth-client";
 // import { emblemaDaClasse } from "@/lib/jogador"; // antes da foto de perfil
 import Avatar from "@/components/conta/Avatar";
@@ -47,6 +48,19 @@ export default function MenuUsuario() {
     };
   }, [userId, caminho]);
   const selo = pendentes + (userId ? pedidos : 0);
+
+  // Link "Moderação" no menu (08/12/2026): o servidor diz se a conta modera (o e-mail não vem para cá)
+  const [moderador, setModerador] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    let vivo = true;
+    souModerador()
+      .then((m) => vivo && setModerador(m))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -125,6 +139,8 @@ export default function MenuUsuario() {
               { href: "/minha-lista", rotulo: "Minha Lista" },
               { href: "/conquistas", rotulo: "Conquistas" }, // 04/12/2026
               { href: "/configuracoes", rotulo: "Configurações" },
+              // antes (08/12/2026): sem a Moderação; só aparece para quem modera
+              ...(moderador && userId ? [{ href: "/moderacao", rotulo: "🛡️ Moderação" }] : []),
             ].map((l) => (
               <Link
                 key={l.href}

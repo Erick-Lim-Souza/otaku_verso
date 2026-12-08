@@ -43,6 +43,12 @@ export async function comentar(alvoTipo: AlvoTipo, alvoId: number, texto: string
   return { ok: true };
 }
 
+/** Menu da conta (08/12/2026): mostra o link "Moderação" só para quem modera. Devolve só sim ou não. */
+export async function souModerador(): Promise<boolean> {
+  const sessao = await sessaoAtual();
+  return Boolean(sessao && ehAdmin(sessao.user.email));
+}
+
 /** O autor apaga o próprio comentário (a moderação também pode). */
 export async function apagarComentario(id: string): Promise<Resultado> {
   const sessao = await sessaoAtual();

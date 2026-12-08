@@ -16,6 +16,8 @@ import { avaliarConquistas, ESTATISTICAS_VAZIAS, mensagemConvite } from "@/lib/c
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import GradePersonagens from "@/components/comunidade/GradePersonagens";
 import PainelAmigos from "@/components/comunidade/PainelAmigos";
+import SeloModerador from "@/components/comunidade/SeloModerador"; // 08/12/2026
+import { ehAdmin } from "@/lib/comentarios-servidor";
 import { amigosDe, pedidosRecebidos } from "@/lib/amizade-servidor";
 import { favoritosDoJogador } from "@/lib/personagens-servidor";
 import { perfilEhPublico } from "@/lib/jogador-publico";
@@ -104,7 +106,11 @@ export default async function Page(props: PageProps<"/perfil">) {
           {/* Antes das molduras: <Avatar foto={p.foto} classe={p.classe} tamanho={112} className="border-2 border-neon shadow-[0_0_30px_rgba(0,255,136,0.25)]" /> */}
           <Avatar foto={p.foto} classe={p.classe} tamanho={112} moldura={p.moldura} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
+            {/* antes (08/12/2026): só o <p> JOGADOR · NÍVEL, sem o selo de Moderador */}
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-extrabold tracking-[0.12em] text-neon">JOGADOR · NÍVEL {n.nivel}</p>
+              {ehAdmin(u?.email) && <SeloModerador grande />}
+            </div>
             <h1 className="truncate font-display text-[56px] leading-none tracking-[0.03em]">{p.nick}</h1>
             <p className="text-sm text-suave">
               {[p.raca, p.classe].filter(Boolean).join(" · ") || "Sem classe"}
