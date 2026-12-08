@@ -2,7 +2,7 @@ import Link from "next/link";
 import MediaCard from "@/components/cards/MediaCard";
 import { GENEROS } from "@/lib/apis/anilist";
 import {
-  GENEROS_FILTRO,
+  generosDoFiltro, // antes: GENEROS_FILTRO (08/12/2026: "Hentai" só para quem pode ver +18)
   ORDENS,
   TIPOS,
   urlFiltros,
@@ -43,9 +43,10 @@ type Props = {
   subtitulo?: string;
   filtros: Filtros;
   resultado: ResultadoCatalogo | null;
+  verAdulto?: boolean; // 08/12/2026
 };
 
-export default function Catalogo({ base, titulo, subtitulo, filtros: f, resultado }: Props) {
+export default function Catalogo({ base, titulo, subtitulo, filtros: f, resultado, verAdulto = false }: Props) {
   const ehBusca = base === "/busca";
   const ehEmBreve = base === "/em-breve";
 
@@ -90,7 +91,7 @@ export default function Catalogo({ base, titulo, subtitulo, filtros: f, resultad
               <Pilula href={urlFiltros(base, f, { genero: null })} ativa={f.genero === null}>
                 Todos
               </Pilula>
-              {GENEROS_FILTRO.map((g) => (
+              {generosDoFiltro(verAdulto).map((g) => (
                 <Pilula key={g} href={urlFiltros(base, f, { genero: g })} ativa={f.genero === g}>
                   {GENEROS[g]}
                 </Pilula>

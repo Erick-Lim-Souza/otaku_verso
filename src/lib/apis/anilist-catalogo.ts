@@ -37,6 +37,11 @@ const SORT: Record<Ordem, string> = {
 /** Gêneros oferecidos no filtro (sem conteúdo adulto). */
 export const GENEROS_FILTRO = Object.keys(GENEROS).filter((g) => g !== "Hentai");
 
+/** 08/12/2026: o gênero "Hentai" só aparece no filtro para quem pode ver +18. */
+export function generosDoFiltro(verAdulto: boolean): string[] {
+  return verAdulto ? Object.keys(GENEROS) : GENEROS_FILTRO;
+}
+
 type Params = { [k: string]: string | string[] | undefined };
 
 function um(v: string | string[] | undefined): string | undefined {
@@ -44,7 +49,8 @@ function um(v: string | string[] | undefined): string | undefined {
 }
 
 /** Lê os filtros da URL, ignorando valores inválidos. */
-export function lerFiltros(sp: Params, padraoTipo: TipoObra | null): Filtros {
+// antes: export function lerFiltros(sp: Params, padraoTipo: TipoObra | null): Filtros {
+export function lerFiltros(sp: Params, padraoTipo: TipoObra | null, verAdulto = false): Filtros {
   const tipo = um(sp.tipo);
   const ordem = um(sp.ordem);
   const genero = um(sp.genero);
@@ -53,7 +59,7 @@ export function lerFiltros(sp: Params, padraoTipo: TipoObra | null): Filtros {
   return {
     tipo: TIPOS.some((t) => t.valor === tipo) ? (tipo as TipoObra) : padraoTipo,
     ordem: ORDENS.some((o) => o.valor === ordem) ? (ordem as Ordem) : "populares",
-    genero: genero && GENEROS_FILTRO.includes(genero) ? genero : null,
+    genero: genero && generosDoFiltro(verAdulto).includes(genero) ? genero : null,
     temporada: um(sp.temporada) === "atual",
     q: q || null,
     pagina: Number.isInteger(pagina) && pagina > 0 && pagina <= 200 ? pagina : 1,
@@ -90,6 +96,7 @@ const QUERY_CATALOGO = /* GraphQL */ `
     $perPage: Int
     $tag: String
     $inicioAntes: FuzzyDateInt
+    $isAdult: Boolean
   ) {
     Page(page: $page, perPage: $perPage) {
       pageInfo { currentPage hasNextPage }
@@ -106,7 +113,7 @@ const QUERY_CATALOGO = /* GraphQL */ `
         popularity_greater: $popMin
         tag: $tag
         startDate_lesser: $inicioAntes
-        isAdult: false
+        isAdult: $isAdult
       ) { ...Campos }
     }
   }
@@ -124,8 +131,11 @@ export type Extras = {
   inicioAntes?: number; // data no formato AAAAMMDD, ex.: 20000101
 };
 
-export async function buscarCatalogo(f: Filtros, extras: Extras = {}): Promise<ResultadoCatalogo> {
+// antes: export async function buscarCatalogo(f: Filtros, extras: Extras = {}) (isAdult: false fixo)
+// 08/12/2026: verAdulto = true só para quem pode ver +18 (src/lib/conteudo-adulto.ts).
+export async function buscarCatalogo(f: Filtros, extras: Extras = {}, verAdulto = false): Promise<ResultadoCatalogo> {
   const vars: Record<string, unknown> = { page: f.pagina, perPage: extras.porPagina ?? 30 };
+  if (!verAdulto) vars.isAdult = false; // sem a variável, a AniList não filtra
   if (extras.status) vars.status = extras.status;
   if (extras.popularidadeMin) vars.popMin = extras.popularidadeMin;
   if (extras.tag) vars.tag = extras.tag;

@@ -11,12 +11,14 @@ import {
   dubladores,
   GENERO_PERSONAGEM,
   limparBio,
+  semObrasAdultas,
 } from "@/lib/apis/anilist-personagens";
 import { OG_BASE, resumir } from "@/lib/site";
 import AcoesPersonagem from "@/components/comunidade/AcoesPersonagem";
 import BotaoCompartilhar from "@/components/comunidade/BotaoCompartilhar";
 import ConviteVisitante from "@/components/comunidade/ConviteVisitante";
 import { sessaoAtual } from "@/lib/auth";
+import { podeVerAdulto } from "@/lib/conteudo-adulto";
 import { mensagemPersonagem } from "@/lib/compartilhar";
 import { meuPersonagem, notaDosFas } from "@/lib/personagens-servidor";
 import { Suspense } from "react";
@@ -46,10 +48,13 @@ const titulo2 = "font-display text-[32px] tracking-[0.04em]";
 export default async function Page(props: PageProps<"/personagens/[id]">) {
   const id = lerId((await props.params).id);
   if (!id) notFound();
-  const p = await buscarPersonagem(id);
-  if (!p) notFound();
+  // const p = await buscarPersonagem(id); // antes do filtro +18
+  const completo = await buscarPersonagem(id);
+  if (!completo) notFound();
   // Favoritos, estrelas e Nota dos fãs (04/12/2026)
   const sessao = await sessaoAtual();
+  // 08/12/2026: obras +18 saem da lista para quem não pode ver
+  const p = semObrasAdultas(completo, podeVerAdulto(sessao?.user));
   const [meu, fas] = await Promise.all([sessao ? meuPersonagem(sessao.user.id, id) : null, notaDosFas(id)]);
 
   const bio = limparBio(p.description);

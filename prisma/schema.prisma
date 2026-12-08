@@ -31,6 +31,8 @@ model User {
   denuncias            ComentarioDenuncia[]
   amizadesEnviadas     Amizade[] @relation("AmizadeDe")
   amizadesRecebidas    Amizade[] @relation("AmizadePara")
+  notificacoes         Notificacao[] // 08/12/2026, SQL 007
+  preferenciaNotif     NotificacaoPreferencia?
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -111,6 +113,7 @@ model ItemLista {
   status    String // ATUAL, COMPLETO, PLANEJADO, PAUSADO ou ABANDONADO
   nota      Int? // 1 a 10
   progresso Int      @default(0)
+  adulto    Boolean  @default(false) // 08/12/2026 (SQL 007): obra +18, conferida na AniList ao salvar
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -207,4 +210,39 @@ model Amizade {
   @@unique([deId, paraId])
   @@index([paraId, status])
   @@map("amizade")
+}
+
+// ---------------------------------------------------------------------------
+// Notificações (08/12/2026). SQL em prisma/sql/007_notificacoes.sql.
+// Tabelas novas: se o SQL faltar, só o sino falha; o login continua.
+// ---------------------------------------------------------------------------
+
+// Um aviso do sino. tipo: AMIZADE_PEDIDO, AMIZADE_ACEITA, CONQUISTA ou MODERACAO.
+model Notificacao {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tipo      String
+  texto     String
+  link      String?
+  chave     String? // evita repetir o mesmo aviso (ex.: "conquista:primeira-obra")
+  lida      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, chave])
+  @@index([userId, lida, createdAt])
+  @@map("notificacao")
+}
+
+// O que cada jogador quer receber. Sem linha = tudo ligado.
+model NotificacaoPreferencia {
+  userId        String   @id
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amizadePedido Boolean  @default(true)
+  amizadeAceita Boolean  @default(true)
+  conquista     Boolean  @default(true)
+  moderacao     Boolean  @default(true)
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  @@map("notificacao_preferencia")
 }

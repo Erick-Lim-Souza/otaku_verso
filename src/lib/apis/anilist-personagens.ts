@@ -29,6 +29,7 @@ export type Personagem = {
         id: number;
         type: "ANIME" | "MANGA";
         format: string | null;
+        isAdult: boolean | null; // 08/12/2026: obra +18
         title: { userPreferred: string };
         coverImage: { large: string; color: string | null };
         seasonYear: number | null;
@@ -81,6 +82,7 @@ const QUERY_PERSONAGEM = /* GraphQL */ `
             id
             type
             format
+            isAdult
             title { userPreferred }
             coverImage { large color }
             seasonYear
@@ -140,4 +142,10 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 export function aniversario(d: { month: number | null; day: number | null }): string | null {
   if (!d.month) return null;
   return d.day ? `${d.day} de ${MESES[d.month - 1]}` : MESES[d.month - 1];
+}
+
+/** 08/12/2026: tira as obras +18 da página do personagem para quem não pode ver (roda no servidor). */
+export function semObrasAdultas(p: Personagem, verAdulto: boolean): Personagem {
+  if (verAdulto) return p;
+  return { ...p, media: { edges: p.media.edges.filter((e) => !e.node.isAdult) } };
 }

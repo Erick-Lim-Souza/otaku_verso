@@ -8,6 +8,7 @@ import BarraNivel from "@/components/jogador/BarraNivel";
 import GradeConquistas from "@/components/jogador/GradeConquistas";
 import { rotaDaMidia } from "@/lib/apis/anilist";
 import { sessaoAtual } from "@/lib/auth";
+import { podeVerAdulto } from "@/lib/conteudo-adulto";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import BotaoAmizade from "@/components/comunidade/BotaoAmizade";
 import GradePersonagens from "@/components/comunidade/GradePersonagens";
@@ -57,7 +58,8 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
   // Favoritos, amigos e o botão de amizade (04/12/2026)
   const [dados, lista, favoritos, amigos, relacao] = await Promise.all([
     conquistasDoJogador(id),
-    listaPublica(id),
+    // listaPublica(id), // antes de 08/12/2026
+    listaPublica(id, 12, podeVerAdulto(sessao?.user)), // capas +18 só para quem pode ver
     favoritosDoJogador(id, 18),
     amigosDe(id, { limite: 30, soPublicos: true }),
     sessao && !ehDono ? relacaoCom(sessao.user.id, id) : null,

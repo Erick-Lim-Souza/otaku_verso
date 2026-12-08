@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
+import { notificarVarios } from "@/lib/notificacoes-servidor"; // sino (08/12/2026)
 
 export type ConquistaPendente = { id: string; nome: string; descricao: string; emblema: string; xp: number };
 
@@ -24,12 +25,16 @@ export async function minhasConquistasPendentes(): Promise<{ userId: string; pen
   const sessao = await sessaoAtual();
   if (!sessao) return null;
   const { conquistas } = await conquistasDoJogador(sessao.user.id);
-  return {
-    userId: sessao.user.id,
-    pendentes: conquistas
-      .filter((c) => c.liberada && !c.resgatada)
-      .map(({ id, nome, descricao, emblema, xp }) => ({ id, nome, descricao, emblema, xp })),
-  };
+  const pendentes = conquistas
+    .filter((c) => c.liberada && !c.resgatada)
+    .map(({ id, nome, descricao, emblema, xp }) => ({ id, nome, descricao, emblema, xp }));
+  // Sino (08/12/2026): um aviso por conquista liberada; a chave impede repetir
+  await notificarVarios(
+    sessao.user.id,
+    "CONQUISTA",
+    pendentes.map((c) => ({ texto: `Conquista liberada: ${c.nome}. Receba ${c.xp} XP.`, link: "/conquistas", chave: `conquista:${c.id}` })),
+  );
+  return { userId: sessao.user.id, pendentes };
 }
 
 export async function resgatarConquista(id: string): Promise<Resultado> {

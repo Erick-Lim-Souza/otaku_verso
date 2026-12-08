@@ -23,12 +23,14 @@ export async function jogadorPorId(id: string) {
 }
 
 /** Obras da lista do jogador para o perfil público: as mais recentes de cada tipo. */
-export async function listaPublica(userId: string, porTipo = 12) {
+// antes: export async function listaPublica(userId: string, porTipo = 12) {
+// 08/12/2026: verAdulto = false esconde as obras marcadas como +18 (quem visita não pode ver).
+export async function listaPublica(userId: string, porTipo = 12, verAdulto = false) {
   const tipos = ["ANIME", "MANGA", "NOVEL"] as const;
   const grupos = await Promise.all(
     tipos.map((tipo) =>
       prisma.itemLista.findMany({
-        where: { userId, tipo, status: { in: ["ATUAL", "COMPLETO"] } },
+        where: { userId, tipo, status: { in: ["ATUAL", "COMPLETO"] }, ...(verAdulto ? {} : { adulto: false }) },
         orderBy: { updatedAt: "desc" },
         take: porTipo,
         select: { id: true, mediaId: true, tipo: true, titulo: true, capa: true, formato: true, status: true, nota: true },

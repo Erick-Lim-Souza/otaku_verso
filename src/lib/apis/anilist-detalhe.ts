@@ -11,10 +11,12 @@ export type ObraRelacionada = {
   format: string | null;
   title: { userPreferred: string };
   coverImage: { large: string; color: string | null };
+  isAdult: boolean | null; // 08/12/2026: obra +18 (filtrada para quem não pode ver)
 };
 
 export type Obra = {
   id: number;
+  isAdult: boolean | null; // 08/12/2026: obra +18 (página bloqueada para quem não pode ver)
   idMal: number | null; // id no MyAnimeList, usado para buscar episódios na Jikan
   type: "ANIME" | "MANGA";
   format: string | null;
@@ -54,6 +56,7 @@ const QUERY_DETALHE = /* GraphQL */ `
   query Detalhe($id: Int, $type: MediaType) {
     Media(id: $id, type: $type) {
       id
+      isAdult
       idMal
       type
       format
@@ -88,12 +91,12 @@ const QUERY_DETALHE = /* GraphQL */ `
       relations {
         edges {
           relationType(version: 2)
-          node { id type format title { userPreferred } coverImage { large color } }
+          node { id type format isAdult title { userPreferred } coverImage { large color } }
         }
       }
       recommendations(sort: RATING_DESC, perPage: 8) {
         nodes {
-          mediaRecommendation { id type format title { userPreferred } coverImage { large color } }
+          mediaRecommendation { id type format isAdult title { userPreferred } coverImage { large color } }
         }
       }
     }
@@ -113,6 +116,35 @@ export const buscarObra = cache(async (id: number, type: "ANIME" | "MANGA"): Pro
     throw erro;
   }
 });
+
+/**
+ * 08/12/2026: tira as obras +18 de "Relacionadas" e "Recomendadas" para quem não pode ver.
+ * Roda no servidor, antes de a obra ir para a tela: a capa +18 nem chega ao navegador.
+ */
+export function semRelacionadasAdultas(obra: Obra, verAdulto: boolean): Obra {
+  if (verAdulto) return obra;
+  return {
+    ...obra,
+    relations: { edges: obra.relations.edges.filter((e) => !e.node.isAdult) },
+    recommendations: { nodes: obra.recommendations.nodes.filter((r) => !r.mediaRecommendation?.isAdult) },
+  };
+}
+
+const QUERY_ADULTA = /* GraphQL */ `
+  query ObraAdulta($id: Int) {
+    Media(id: $id) { isAdult }
+  }
+`;
+
+/** 08/12/2026: a obra é +18? Usado ao salvar na Minha Lista. null se a AniList não responder. */
+export async function obraEhAdulta(id: number): Promise<boolean | null> {
+  try {
+    const data = await consultar<{ Media: { isAdult: boolean | null } | null }>(QUERY_ADULTA, { id });
+    return data.Media ? data.Media.isAdult === true : null;
+  } catch {
+    return null;
+  }
+}
 
 // ---------- traduções ----------
 

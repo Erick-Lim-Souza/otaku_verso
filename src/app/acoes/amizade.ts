@@ -7,6 +7,7 @@ import { contarPedidos, relacaoCom, type Relacao } from "@/lib/amizade-servidor"
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { perfilEhPublico } from "@/lib/jogador-publico";
+import { notificar } from "@/lib/notificacoes-servidor"; // sino (08/12/2026)
 
 type Resultado = { ok: true; relacao: Relacao } | { ok: false; erro: string };
 
@@ -32,12 +33,14 @@ export async function pedirAmizade(paraId: string): Promise<Resultado> {
     if (atual.relacao === "recebida" && atual.id) {
       // A outra pessoa já tinha pedido: aceitar de uma vez
       await prisma.amizade.update({ where: { id: atual.id }, data: { status: "ACEITA" } });
+      await notificar(paraId, "AMIZADE_ACEITA", `${sessao.user.name} aceitou o seu pedido de amizade.`, { link: "/perfil" });
       atualizar(meuId, paraId);
       return { ok: true, relacao: "amigos" };
     }
     const pendentes = await prisma.amizade.count({ where: { deId: meuId, status: "PENDENTE" } });
     if (pendentes >= MAXIMO_PENDENTES) return { ok: false, erro: "Você já tem muitos pedidos esperando resposta. Aguarde alguns serem aceitos." };
     await prisma.amizade.create({ data: { deId: meuId, paraId } });
+    await notificar(paraId, "AMIZADE_PEDIDO", `${sessao.user.name} quer ser seu amigo.`, { link: "/perfil" });
   } catch (erro) {
     if ((erro as { code?: string }).code === "P2002") return { ok: true, relacao: "enviada" };
     console.error("Falha ao pedir amizade (o SQL 006 foi rodado?):", erro);
@@ -54,8 +57,10 @@ export async function responderPedido(amizadeId: string, aceitar: boolean): Prom
   try {
     const a = await prisma.amizade.findUnique({ where: { id: String(amizadeId) }, select: { id: true, deId: true, paraId: true, status: true } });
     if (!a || a.paraId !== meuId || a.status !== "PENDENTE") return { ok: false, erro: "Esse pedido não existe mais." };
-    if (aceitar) await prisma.amizade.update({ where: { id: a.id }, data: { status: "ACEITA" } });
-    else await prisma.amizade.delete({ where: { id: a.id } });
+    if (aceitar) {
+      await prisma.amizade.update({ where: { id: a.id }, data: { status: "ACEITA" } });
+      await notificar(a.deId, "AMIZADE_ACEITA", `${sessao.user.name} aceitou o seu pedido de amizade.`, { link: "/perfil" });
+    } else await prisma.amizade.delete({ where: { id: a.id } });
     atualizar(meuId, a.deId);
     return { ok: true, relacao: aceitar ? "amigos" : "nenhuma" };
   } catch (erro) {

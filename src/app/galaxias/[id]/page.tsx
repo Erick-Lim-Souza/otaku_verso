@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import MediaCard from "@/components/cards/MediaCard";
 import { buscarCatalogo, lerFiltros, TIPOS, urlFiltros, type ResultadoCatalogo } from "@/lib/apis/anilist-catalogo";
+import { verAdultoNaSessao } from "@/lib/conteudo-adulto";
 import { acharGalaxia } from "@/lib/galaxias";
 
 export async function generateMetadata(props: PageProps<"/galaxias/[id]">) {
@@ -21,7 +22,7 @@ export default async function Page(props: PageProps<"/galaxias/[id]">) {
 
   let resultado: ResultadoCatalogo | null = null;
   try {
-    resultado = await buscarCatalogo(filtros, g.extras);
+    resultado = await buscarCatalogo(filtros, g.extras, await verAdultoNaSessao()); // 08/12/2026: +18 só para quem pode ver
   } catch (erro) {
     console.error("Falha ao buscar a galáxia na AniList:", erro);
   }

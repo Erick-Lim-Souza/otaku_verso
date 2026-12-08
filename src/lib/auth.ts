@@ -6,6 +6,19 @@ import { nextCookies } from "better-auth/next-js";
 import { bancoConfigurado, prisma } from "./db";
 import { after } from "next/server";
 import { emailRedefinirSenha, enviarEmail } from "./email";
+import { idade } from "./jogador";
+
+// 08/12/2026: regras de idade conferidas no servidor (antes só a tela conferia).
+// O mesmo mínimo de src/components/conta/FormCadastro.tsx.
+const IDADE_MINIMA_CADASTRO = 13;
+const IDADE_ADULTO = 18;
+
+/** Data de nascimento válida para o cadastro (formato AAAA-MM-DD, entre 13 e 120 anos)? */
+function nascimentoValido(n: unknown): n is string {
+  if (typeof n !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(n)) return false;
+  const anos = idade(n);
+  return anos !== null && anos >= IDADE_MINIMA_CADASTRO && anos <= 120;
+}
 
 // Login do OtakuVerso (Better Auth): e-mail e senha, sessão em cookie.
 // Os campos do jogador ficam na tabela "user" (veja prisma/schema.prisma).
@@ -49,6 +62,34 @@ export const auth = betterAuth({
       moldura: { type: "string", required: false, input: false },
     },
     deleteUser: { enabled: true }, // "Excluir conta" nas configurações (pede a senha)
+  },
+  // 08/12/2026: proteção da opção +18 e da data de nascimento no servidor.
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user, ctx) => {
+          // Cadastro pelo site: exige data de nascimento válida (13+) e começa sempre com +18 desligado.
+          if (ctx && !nascimentoValido(user.nascimento)) return false;
+          return { data: { ...user, mostrarAdulto: false } };
+        },
+      },
+      update: {
+        before: async (dados, ctx) => {
+          // Só mexe nas mudanças pedidas pela própria pessoa (rota /update-user).
+          if (!ctx || ctx.path !== "/update-user") return;
+          const atual = ctx.context.session?.user as { nascimento?: string | null } | undefined;
+          const novo = { ...dados };
+          // A data de nascimento não muda depois do cadastro (só pode ser preenchida se estiver vazia).
+          if ("nascimento" in novo) {
+            if (atual?.nascimento || !nascimentoValido(novo.nascimento)) delete novo.nascimento;
+          }
+          // +18 só liga para quem tem 18 anos ou mais.
+          const nascimento = (novo.nascimento as string | undefined) ?? atual?.nascimento ?? null;
+          if (novo.mostrarAdulto === true && (idade(nascimento) ?? 0) < IDADE_ADULTO) novo.mostrarAdulto = false;
+          return { data: novo };
+        },
+      },
+    },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 dias

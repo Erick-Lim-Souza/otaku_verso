@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { obraEhAdulta } from "@/lib/apis/anilist-detalhe";
 import { STATUS_LISTA, type ItemDaLista, type ObraParaLista, type StatusLista } from "@/lib/lista";
 
 type Resultado = { ok: true } | { ok: false; erro: string };
@@ -37,11 +38,15 @@ export async function salvarNaLista(obra: ObraParaLista, dados: ItemDaLista): Pr
     progresso,
   };
 
+  // 08/12/2026: marca obra +18 conferindo na AniList (nunca pelo que vem do navegador).
+  // Se a AniList não responder, cria como "não +18" e, ao atualizar, mantém o que já estava salvo.
+  const adulto = await obraEhAdulta(obra.mediaId);
+
   try {
     await prisma.itemLista.upsert({
       where: { userId_mediaId: { userId: sessao.user.id, mediaId: obra.mediaId } },
-      create: { userId: sessao.user.id, mediaId: obra.mediaId, ...campos },
-      update: campos,
+      create: { userId: sessao.user.id, mediaId: obra.mediaId, ...campos, adulto: adulto ?? false },
+      update: adulto === null ? campos : { ...campos, adulto },
     });
   } catch (erro) {
     console.error("Falha ao salvar na lista:", erro);

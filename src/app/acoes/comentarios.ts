@@ -8,6 +8,7 @@ import { sessaoAtual } from "@/lib/auth";
 import { ALVOS, DENUNCIAS_PARA_OCULTAR, INTERVALO_SEGUNDOS, MAXIMO_POR_DIA, rotaDoAlvo, validarComentario, type AlvoTipo } from "@/lib/comentarios";
 import { ehAdmin } from "@/lib/comentarios-servidor";
 import { prisma } from "@/lib/db";
+import { notificar } from "@/lib/notificacoes-servidor"; // sino (08/12/2026)
 
 type Resultado = { ok: true } | { ok: false; erro: string };
 
@@ -94,8 +95,13 @@ export async function moderarComentario(id: string, acao: "remover" | "restaurar
     const c = await prisma.comentario.update({
       where: { id: String(id) },
       data: acao === "remover" ? { oculto: true, revisado: true } : { oculto: false, revisado: true },
-      select: { alvoTipo: true, alvoId: true },
+      select: { alvoTipo: true, alvoId: true, userId: true },
     });
+    if (acao === "remover") {
+      await notificar(c.userId, "MODERACAO", "Um comentário seu foi removido pela moderação.", {
+        link: rotaDoAlvo(c.alvoTipo, c.alvoId),
+      });
+    }
     revalidatePath(rotaDoAlvo(c.alvoTipo, c.alvoId));
     revalidatePath("/moderacao");
     return { ok: true };

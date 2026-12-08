@@ -4,6 +4,7 @@ import Link from "next/link";
 import MediaCard from "@/components/cards/MediaCard";
 import AparecerAoRolar from "@/components/ui/AparecerAoRolar";
 import CarrosselDestaque, { type SlideDestaque } from "@/components/home/CarrosselDestaque";
+import { verAdultoNaSessao } from "@/lib/conteudo-adulto";
 import { jsonLd, SITE_DESCRICAO, SITE_NOME, SITE_SLOGAN, SITE_URL } from "@/lib/site";
 // import { buscarHome, formato, limparSinopse, nota, type DadosHome } from "@/lib/apis/anilist"; // Etapa 1
 import { buscarHome, formato, generos, limparSinopse, nota, rotaDaMidia, type DadosHome } from "@/lib/apis/anilist";
@@ -43,7 +44,8 @@ const DADOS_SITE = {
 export default async function Home() {
   let dados: DadosHome | null = null;
   try {
-    dados = await buscarHome();
+    // dados = await buscarHome(); // antes de 08/12/2026
+    dados = await buscarHome(await verAdultoNaSessao()); // +18 só para quem pode ver
   } catch (erro) {
     console.error("Falha ao buscar dados da AniList:", erro);
   }

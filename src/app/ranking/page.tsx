@@ -5,6 +5,7 @@ import SeloNaLista from "@/components/lista/SeloNaLista"; // selo "está na sua 
 import Link from "next/link";
 import { formato, generos, nota, rotaDaMidia } from "@/lib/apis/anilist";
 import { buscarCatalogo, lerFiltros, TIPOS, urlFiltros, type ResultadoCatalogo } from "@/lib/apis/anilist-catalogo";
+import { verAdultoNaSessao } from "@/lib/conteudo-adulto";
 
 // export const metadata: Metadata = { title: "Ranking · OtakuVerso" }; // antes do template de título (layout.tsx)
 export const metadata: Metadata = {
@@ -19,12 +20,18 @@ const POR_PAGINA = 50;
 export default async function Page(props: PageProps<"/ranking">) {
   const filtros = { ...lerFiltros(await props.searchParams, "anime"), ordem: "nota" as const, genero: null, temporada: false };
 
+  const verAdulto = await verAdultoNaSessao(); // 08/12/2026: +18 só para quem pode ver
+
   let resultado: ResultadoCatalogo | null = null;
   try {
-    resultado = await buscarCatalogo(filtros, {
-      popularidadeMin: filtros.tipo === "anime" ? 20000 : 5000,
-      porPagina: POR_PAGINA,
-    });
+    resultado = await buscarCatalogo(
+      filtros,
+      {
+        popularidadeMin: filtros.tipo === "anime" ? 20000 : 5000,
+        porPagina: POR_PAGINA,
+      },
+      verAdulto,
+    );
   } catch (erro) {
     console.error("Falha ao buscar o ranking na AniList:", erro);
   }

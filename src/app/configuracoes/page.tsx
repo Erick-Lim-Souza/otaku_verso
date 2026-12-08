@@ -4,6 +4,11 @@ import AvisoSemBanco from "@/components/conta/AvisoSemBanco";
 import FormConfiguracoes, { type DadosConfig } from "@/components/conta/FormConfiguracoes";
 import SecaoFoto from "@/components/conta/SecaoFoto";
 import SecaoPerfilPublico from "@/components/conta/SecaoPerfilPublico";
+import AbasConfiguracoes from "@/components/conta/AbasConfiguracoes";
+import SecaoNotificacoes from "@/components/conta/SecaoNotificacoes";
+import { ABAS_CONFIG, lerAba } from "@/lib/abas-configuracoes";
+import { PREFERENCIAS_PADRAO } from "@/lib/notificacoes";
+import { preferenciasDe } from "@/lib/notificacoes-servidor";
 import { sessaoAtual } from "@/lib/auth";
 import { bancoConfigurado } from "@/lib/db";
 import { perfilEhPublico } from "@/lib/jogador-publico";
@@ -26,9 +31,13 @@ const EXEMPLO: DadosConfig = {
   idiomaTitulos: "romaji",
 };
 
-export default async function Page() {
+// antes: export default async function Page() { (tela única, sem abas)
+// 08/12/2026: Configurações em abas. ?aba=perfil|jogador|conteudo|notificacoes|seguranca
+export default async function Page(props: PageProps<"/configuracoes">) {
+  const aba = lerAba((await props.searchParams).aba);
   const sessao = await sessaoAtual();
-  if (bancoConfigurado && !sessao) redirect("/entrar?voltar=/configuracoes");
+  const voltar = aba === "perfil" ? "/configuracoes" : `/configuracoes?aba=${aba}`;
+  if (bancoConfigurado && !sessao) redirect(`/entrar?voltar=${encodeURIComponent(voltar)}`);
 
   const u = sessao?.user;
   const inicial: DadosConfig = u
@@ -44,22 +53,43 @@ export default async function Page() {
         idiomaTitulos: u.idiomaTitulos ?? "romaji",
       }
     : EXEMPLO;
-  const publico = u ? await perfilEhPublico(u.id) : false;
+  // Cada aba busca só o que mostra (08/12/2026)
+  const publico = u && aba === "perfil" ? await perfilEhPublico(u.id) : false;
   // Convite do compartilhar (04/12/2026): nível e conquistas atuais do jogador
   // antes: resumoDaLista + avaliarConquistas({ ...r }) (16 conquistas só da lista)
-  const r = u ? await conquistasDoJogador(u.id) : null;
+  const r = u && aba === "perfil" ? await conquistasDoJogador(u.id) : null;
+  const prefsNotif = u && aba === "notificacoes" ? await preferenciasDe(u.id) : PREFERENCIAS_PADRAO;
+  const tituloAba = ABAS_CONFIG.find((a) => a.id === aba)?.rotulo ?? "";
   const mensagem =
     u && r ? mensagemConvite(u.name, nivelDoXp(r.estatisticas.xp).nivel, r.conquistas.filter((c) => c.liberada).length) : undefined;
 
+  // Antes (08/12/2026) era uma coluna só: Foto, Perfil público e o FormConfiguracoes inteiro
+  // (Conta, Jogador, Preferências, Senha e Zona de perigo) em <main className="mx-auto flex max-w-[900px] ...">.
   return (
-    <main className="mx-auto flex max-w-[900px] flex-col gap-6 px-5 py-12 md:px-10">
+    <main className="mx-auto flex max-w-[1100px] flex-col gap-6 px-5 py-12 md:px-10">
       <h1 className="font-display text-[52px] leading-none tracking-[0.03em]">Configurações</h1>
       {!bancoConfigurado && <AvisoSemBanco />}
-      {/* <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} /> antes da Aparência */}
-      <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} moldura={u?.moldura ?? null} bancoPronto={bancoConfigurado} />
-      {/* Perfil público (04/12/2026) */}
-      <SecaoPerfilPublico userId={u?.id ?? "exemplo"} publico={publico} bancoPronto={bancoConfigurado && !!u} mensagem={mensagem} />
-      <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} />
+      <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+        <AbasConfiguracoes atual={aba} />
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          <h2 className="sr-only">{tituloAba}</h2>
+          {aba === "perfil" && (
+            <>
+              {/* <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} bancoPronto={bancoConfigurado} /> antes da Aparência */}
+              <SecaoFoto foto={u?.image ?? null} classe={inicial.classe} moldura={u?.moldura ?? null} bancoPronto={bancoConfigurado} />
+            </>
+          )}
+          {aba === "notificacoes" ? (
+            <SecaoNotificacoes inicial={prefsNotif} bancoPronto={bancoConfigurado && !!u} />
+          ) : (
+            <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} aba={aba} />
+          )}
+          {aba === "perfil" && (
+            // Perfil público (04/12/2026)
+            <SecaoPerfilPublico userId={u?.id ?? "exemplo"} publico={publico} bancoPronto={bancoConfigurado && !!u} mensagem={mensagem} />
+          )}
+        </div>
+      </div>
     </main>
   );
 }

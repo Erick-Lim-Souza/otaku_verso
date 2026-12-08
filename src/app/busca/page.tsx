@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Catalogo from "@/components/catalogo/Catalogo";
 import { buscarCatalogo, lerFiltros, type ResultadoCatalogo } from "@/lib/apis/anilist-catalogo";
+import { verAdultoNaSessao } from "@/lib/conteudo-adulto";
 
 // export const metadata: Metadata = { title: "Busca · OtakuVerso" }; // antes do template de título (layout.tsx)
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Page(props: PageProps<"/busca">) {
-  const filtros = lerFiltros(await props.searchParams, null);
+  const verAdulto = await verAdultoNaSessao(); // 08/12/2026: +18 só para quem pode ver
+  const filtros = lerFiltros(await props.searchParams, null, verAdulto);
 
   if (!filtros.q) {
     return (
@@ -44,7 +46,7 @@ export default async function Page(props: PageProps<"/busca">) {
 
   let resultado: ResultadoCatalogo | null = null;
   try {
-    resultado = await buscarCatalogo(filtros);
+    resultado = await buscarCatalogo(filtros, {}, verAdulto);
   } catch (erro) {
     console.error("Falha ao buscar na AniList:", erro);
   }
@@ -56,6 +58,7 @@ export default async function Page(props: PageProps<"/busca">) {
       subtitulo="Os resultados mais parecidos com o que você digitou aparecem primeiro."
       filtros={filtros}
       resultado={resultado}
+      verAdulto={verAdulto}
     />
   );
 }

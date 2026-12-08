@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DetalheObra from "@/components/obra/DetalheObra";
+import BloqueioAdulto from "@/components/obra/BloqueioAdulto";
+import { podeVerAdulto, verAdultoNaSessao } from "@/lib/conteudo-adulto";
 // import { buscarObra } from "@/lib/apis/anilist-detalhe"; // antes do SEO
-import { buscarObra, type Obra } from "@/lib/apis/anilist-detalhe";
+// import { buscarObra, type Obra } from "@/lib/apis/anilist-detalhe"; // antes do filtro +18
+import { buscarObra, semRelacionadasAdultas, type Obra } from "@/lib/apis/anilist-detalhe";
 import { limparSinopse, rotaDaMidia } from "@/lib/apis/anilist";
 import { jsonLd, OG_BASE, resumir, SITE_URL } from "@/lib/site";
 import { sessaoAtual } from "@/lib/auth";
@@ -24,6 +27,10 @@ export async function metadadosObra(id: string, tipo: Tipo): Promise<Metadata> {
   const obra = n ? await buscarObra(n, tipo) : null;
   // return { title: obra ? `${obra.title.userPreferred} · OtakuVerso` : "Obra não encontrada · OtakuVerso" }; // antes do template
   if (!obra) return { title: "Obra não encontrada" };
+  // 08/12/2026: obra +18 não mostra título, sinopse nem capa na prévia e fica fora do Google
+  if (obra.isAdult && !(await verAdultoNaSessao())) {
+    return { title: "Conteúdo +18", robots: { index: false, follow: false } };
+  }
   const titulo = obra.title.userPreferred;
   const sinopse = limparSinopse(obra.description, 400);
   const tipoNome = obra.type === "ANIME" ? "anime" : obra.format === "NOVEL" ? "light novel" : "mangá";
@@ -61,11 +68,20 @@ function dadosEstruturados(obra: Obra) {
 export async function PaginaObra({ id, tipo }: { id: string; tipo: Tipo }) {
   const n = lerId(id);
   if (!n) notFound();
-  const obra = await buscarObra(n, tipo);
-  if (!obra) notFound();
+  // const obra = await buscarObra(n, tipo); // antes do filtro +18
+  const obraCompleta = await buscarObra(n, tipo);
+  if (!obraCompleta) notFound();
 
   // Minha Lista: quem está logado vê se a obra já está na lista
   const sessao = await sessaoAtual();
+
+  // 08/12/2026: conteúdo +18. Quem não pode ver recebe o aviso no lugar da página,
+  // e as relacionadas/recomendadas +18 saem da lista antes de ir para a tela.
+  const verAdulto = podeVerAdulto(sessao?.user);
+  if (obraCompleta.isAdult && !verAdulto) {
+    return <BloqueioAdulto logado={!!sessao} voltar={rotaDaMidia(obraCompleta)} />;
+  }
+  const obra = semRelacionadasAdultas(obraCompleta, verAdulto);
   let naLista: ItemDaLista | null = null;
   if (sessao) {
     try {

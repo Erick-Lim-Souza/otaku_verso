@@ -8,9 +8,13 @@ import { CLASSES, GENEROS_JOGADOR, idade, IDIOMAS_TITULO, RACAS, UNIVERSOS, vali
 import { Campo, EscolhaComOutro, estiloBotao, estiloBotaoSecundario, Mensagem, Selecao } from "./ui";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
+import type { AbaConfig } from "@/lib/abas-configuracoes";
 
 // Configurações da conta. Mesmas seções do projeto antigo (src/components/settings):
 // Conta, Jogador (novo), Preferências, Senha e Zona de perigo. Foto de perfil fica para depois.
+// 08/12/2026: a tela virou abas (src/lib/abas-configuracoes.ts). Este formulário mostra só as
+// seções da aba aberta: perfil (nick), jogador, conteudo (+18 e idioma) e seguranca (e-mail,
+// senha e zona de perigo). A aba Notificações tem o próprio formulário (SecaoNotificacoes).
 
 export type DadosConfig = {
   nick: string;
@@ -36,7 +40,8 @@ function Secao({ titulo, descricao, perigo, children }: { titulo: string; descri
   );
 }
 
-export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: DadosConfig; bancoPronto: boolean }) {
+// antes: export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: DadosConfig; bancoPronto: boolean }) {
+export default function FormConfiguracoes({ inicial, bancoPronto, aba }: { inicial: DadosConfig; bancoPronto: boolean; aba: AbaConfig }) {
   const router = useRouter();
   const [d, setD] = useState(inicial);
   const mudar = <K extends keyof DadosConfig>(k: K, v: DadosConfig[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -147,108 +152,126 @@ export default function FormConfiguracoes({ inicial, bancoPronto }: { inicial: D
     <div className="flex flex-col gap-6">
       {ocupado && <CarregandoTela texto="Salvando…" />}
       <ModalAviso aviso={modal} aoFechar={() => setModal(null)} />
-      <Secao titulo="Conta" descricao="O seu nick aparece para os outros jogadores.">
-        <form onSubmit={salvarConta} className="flex flex-col gap-4">
-          <Campo rotulo="NICK" required maxLength={20} value={d.nick} onChange={(e) => mudar("nick", e.target.value)} />
-          <Campo rotulo="E-MAIL" type="email" value={d.email} disabled ajuda="Trocar o e-mail vai ficar disponível em breve." />
-          {mostrarRetorno("conta")}
-          <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
-            {ocupado === "conta" ? "Salvando…" : "Salvar"}
-          </button>
-        </form>
-      </Secao>
-
-      <Secao titulo="Jogador" descricao="Universo, raça e classe do seu personagem.">
-        <form onSubmit={salvarJogador} className="flex flex-col gap-5">
-          <EscolhaComOutro rotulo="UNIVERSO" opcoes={UNIVERSOS} valor={d.universo} aoMudar={(v) => mudar("universo", v)} />
-          <EscolhaComOutro rotulo="RAÇA" opcoes={RACAS} valor={d.raca} aoMudar={(v) => mudar("raca", v)} />
-          <EscolhaComOutro rotulo="CLASSE" opcoes={CLASSES} valor={d.classe} aoMudar={(v) => mudar("classe", v)} />
-          <div className="max-w-xs">
-            <Selecao
-              rotulo="GÊNERO"
-              opcoes={GENEROS_JOGADOR.map((g) => ({ valor: g, rotulo: g }))}
-              valor={d.genero}
-              aoMudar={(v) => mudar("genero", v)}
-            />
-          </div>
-          {mostrarRetorno("jogador")}
-          <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
-            {ocupado === "jogador" ? "Salvando…" : "Salvar jogador"}
-          </button>
-        </form>
-      </Secao>
-
-      <Secao titulo="Preferências">
-        <form onSubmit={salvarPreferencias} className="flex flex-col gap-4">
-          <label className={`flex items-start gap-3 text-sm ${maior ? "" : "opacity-50"}`}>
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#00ff88]"
-              checked={maior && d.mostrarAdulto}
-              disabled={!maior}
-              onChange={(e) => mudar("mostrarAdulto", e.target.checked)}
-            />
-            <span>
-              Mostrar obras com conteúdo +18
-              <span className="block text-xs text-apagado">
-                {maior ? "Por padrão elas ficam escondidas." : "Disponível só para maiores de 18 anos."}
-              </span>
-            </span>
-          </label>
-          <div className="max-w-sm">
-            <Selecao
-              rotulo="IDIOMA DOS TÍTULOS"
-              opcoes={IDIOMAS_TITULO}
-              valor={d.idiomaTitulos}
-              aoMudar={(v) => mudar("idiomaTitulos", v)}
-            />
-            <p className="mt-1 text-xs text-apagado">As preferências passam a valer no site junto com a Minha Lista.</p>
-          </div>
-          {mostrarRetorno("preferencias")}
-          <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
-            {ocupado === "preferencias" ? "Salvando…" : "Salvar preferências"}
-          </button>
-        </form>
-      </Secao>
-
-      <Secao titulo="Senha">
-        <form onSubmit={trocarSenha} className="grid gap-4 sm:grid-cols-3">
-          <Campo rotulo="SENHA ATUAL" type="password" autoComplete="current-password" required value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} />
-          <Campo rotulo="NOVA SENHA" type="password" autoComplete="new-password" required minLength={8} value={senhaNova} onChange={(e) => setSenhaNova(e.target.value)} />
-          <Campo rotulo="REPITA A NOVA SENHA" type="password" autoComplete="new-password" required value={senhaNova2} onChange={(e) => setSenhaNova2(e.target.value)} />
-          <div className="flex flex-col gap-3 sm:col-span-3">
-            {mostrarRetorno("senha")}
+      {/* antes: seção "Conta" com nick e e-mail juntos; o e-mail foi para a aba Conta e segurança (08/12/2026) */}
+      {aba === "perfil" && (
+        <Secao titulo="Nick" descricao="O seu nick aparece para os outros jogadores.">
+          <form onSubmit={salvarConta} className="flex flex-col gap-4">
+            <Campo rotulo="NICK" required maxLength={20} value={d.nick} onChange={(e) => mudar("nick", e.target.value)} />
+            {mostrarRetorno("conta")}
             <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
-              {ocupado === "senha" ? "Trocando…" : "Trocar senha"}
+              {ocupado === "conta" ? "Salvando…" : "Salvar"}
             </button>
-          </div>
-        </form>
-      </Secao>
+          </form>
+        </Secao>
+      )}
 
-      <Secao titulo="Zona de perigo" perigo>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" className={estiloBotaoSecundario} onClick={sair} disabled={!bancoPronto}>
-            Sair desta conta
-          </button>
-          <button type="button" className={estiloBotaoSecundario} onClick={sairDeTodos} disabled={travado()}>
-            Sair de todos os outros aparelhos
-          </button>
-        </div>
-        <form onSubmit={excluirConta} className="flex flex-col gap-3 border-t border-borda pt-4">
-          <p className="text-sm text-suave">Excluir a conta apaga o seu jogador e todos os dados. Não tem volta.</p>
-          <div className="max-w-xs">
-            <Campo rotulo="CONFIRME COM A SUA SENHA" type="password" autoComplete="current-password" required value={senhaExcluir} onChange={(e) => setSenhaExcluir(e.target.value)} />
-          </div>
-          {mostrarRetorno("perigo")}
-          <button
-            type="submit"
-            disabled={travado()}
-            className="inline-flex h-11 w-fit items-center rounded-xl border-2 border-red-500 px-6 text-[15px] font-extrabold text-red-400 transition hover:bg-red-500 hover:text-white disabled:opacity-50"
-          >
-            Excluir minha conta
-          </button>
-        </form>
-      </Secao>
+      {aba === "jogador" && (
+        <Secao titulo="Jogador" descricao="Universo, raça e classe do seu personagem.">
+          <form onSubmit={salvarJogador} className="flex flex-col gap-5">
+            <EscolhaComOutro rotulo="UNIVERSO" opcoes={UNIVERSOS} valor={d.universo} aoMudar={(v) => mudar("universo", v)} />
+            <EscolhaComOutro rotulo="RAÇA" opcoes={RACAS} valor={d.raca} aoMudar={(v) => mudar("raca", v)} />
+            <EscolhaComOutro rotulo="CLASSE" opcoes={CLASSES} valor={d.classe} aoMudar={(v) => mudar("classe", v)} />
+            <div className="max-w-xs">
+              <Selecao
+                rotulo="GÊNERO"
+                opcoes={GENEROS_JOGADOR.map((g) => ({ valor: g, rotulo: g }))}
+                valor={d.genero}
+                aoMudar={(v) => mudar("genero", v)}
+              />
+            </div>
+            {mostrarRetorno("jogador")}
+            <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
+              {ocupado === "jogador" ? "Salvando…" : "Salvar jogador"}
+            </button>
+          </form>
+        </Secao>
+      )}
+
+      {/* antes: <Secao titulo="Preferências"> */}
+      {aba === "conteudo" && (
+        <Secao titulo="Conteúdo" descricao="O que aparece para você no catálogo, na busca e nas páginas das obras.">
+          <form onSubmit={salvarPreferencias} className="flex flex-col gap-4">
+            <label className={`flex items-start gap-3 text-sm ${maior ? "" : "opacity-50"}`}>
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-[#00ff88]"
+                checked={maior && d.mostrarAdulto}
+                disabled={!maior}
+                onChange={(e) => mudar("mostrarAdulto", e.target.checked)}
+              />
+              <span>
+                Mostrar obras com conteúdo +18
+                <span className="block text-xs text-apagado">
+                  {/* antes: {maior ? "Por padrão elas ficam escondidas." : "Disponível só para maiores de 18 anos."} */}
+                  {maior
+                    ? "Desligado, as obras +18 ficam escondidas no site inteiro: início, busca, catálogo, ranking, páginas das obras e personagens."
+                    : "Disponível só para maiores de 18 anos (pela data de nascimento do cadastro)."}
+                </span>
+              </span>
+            </label>
+            <div className="max-w-sm">
+              <Selecao
+                rotulo="IDIOMA DOS TÍTULOS"
+                opcoes={IDIOMAS_TITULO}
+                valor={d.idiomaTitulos}
+                aoMudar={(v) => mudar("idiomaTitulos", v)}
+              />
+              <p className="mt-1 text-xs text-apagado">As preferências passam a valer no site junto com a Minha Lista.</p>
+            </div>
+            {mostrarRetorno("preferencias")}
+            <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
+              {ocupado === "preferencias" ? "Salvando…" : "Salvar preferências"}
+            </button>
+          </form>
+        </Secao>
+      )}
+
+      {aba === "seguranca" && (
+        <>
+          <Secao titulo="E-mail" descricao="Usado para entrar e para recuperar a senha. Não aparece para os outros jogadores.">
+            <Campo rotulo="E-MAIL" type="email" value={d.email} disabled ajuda="Trocar o e-mail vai ficar disponível em breve." />
+          </Secao>
+
+          <Secao titulo="Senha">
+            <form onSubmit={trocarSenha} className="grid gap-4 sm:grid-cols-3">
+              <Campo rotulo="SENHA ATUAL" type="password" autoComplete="current-password" required value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} />
+              <Campo rotulo="NOVA SENHA" type="password" autoComplete="new-password" required minLength={8} value={senhaNova} onChange={(e) => setSenhaNova(e.target.value)} />
+              <Campo rotulo="REPITA A NOVA SENHA" type="password" autoComplete="new-password" required value={senhaNova2} onChange={(e) => setSenhaNova2(e.target.value)} />
+              <div className="flex flex-col gap-3 sm:col-span-3">
+                {mostrarRetorno("senha")}
+                <button type="submit" className={`${estiloBotao} w-fit`} disabled={travado()}>
+                  {ocupado === "senha" ? "Trocando…" : "Trocar senha"}
+                </button>
+              </div>
+            </form>
+          </Secao>
+
+          <Secao titulo="Zona de perigo" perigo>
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className={estiloBotaoSecundario} onClick={sair} disabled={!bancoPronto}>
+                Sair desta conta
+              </button>
+              <button type="button" className={estiloBotaoSecundario} onClick={sairDeTodos} disabled={travado()}>
+                Sair de todos os outros aparelhos
+              </button>
+            </div>
+            <form onSubmit={excluirConta} className="flex flex-col gap-3 border-t border-borda pt-4">
+              <p className="text-sm text-suave">Excluir a conta apaga o seu jogador e todos os dados. Não tem volta.</p>
+              <div className="max-w-xs">
+                <Campo rotulo="CONFIRME COM A SUA SENHA" type="password" autoComplete="current-password" required value={senhaExcluir} onChange={(e) => setSenhaExcluir(e.target.value)} />
+              </div>
+              {mostrarRetorno("perigo")}
+              <button
+                type="submit"
+                disabled={travado()}
+                className="inline-flex h-11 w-fit items-center rounded-xl border-2 border-red-500 px-6 text-[15px] font-extrabold text-red-400 transition hover:bg-red-500 hover:text-white disabled:opacity-50"
+              >
+                Excluir minha conta
+              </button>
+            </form>
+          </Secao>
+        </>
+      )}
     </div>
   );
 }

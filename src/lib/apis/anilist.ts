@@ -111,27 +111,27 @@ export const FRAGMENTO_CAMPOS = /* GraphQL */ `
 // top perPage 10 (type: ANIME, sort: SCORE_DESC, popularity_greater: 50000) com id, title e averageScore.
 // Agora: 3 animes em alta + mangás e novels em alta (5 cada) + Top 5 de cada formato.
 const QUERY_HOME = /* GraphQL */ `
-  query Home($season: MediaSeason, $seasonYear: Int) {
+  query Home($season: MediaSeason, $seasonYear: Int, $isAdult: Boolean) {
     emAlta: Page(page: 1, perPage: 3) {
-      media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { ...Campos }
+      media(type: ANIME, sort: TRENDING_DESC, isAdult: $isAdult) { ...Campos }
     }
     temporada: Page(page: 1, perPage: 12) {
-      media(type: ANIME, season: $season, seasonYear: $seasonYear, sort: POPULARITY_DESC, isAdult: false) { ...Campos }
+      media(type: ANIME, season: $season, seasonYear: $seasonYear, sort: POPULARITY_DESC, isAdult: $isAdult) { ...Campos }
     }
     mangasEmAlta: Page(page: 1, perPage: 5) {
-      media(type: MANGA, format_in: [MANGA, ONE_SHOT], sort: TRENDING_DESC, isAdult: false) { ...Campos }
+      media(type: MANGA, format_in: [MANGA, ONE_SHOT], sort: TRENDING_DESC, isAdult: $isAdult) { ...Campos }
     }
     novelsEmAlta: Page(page: 1, perPage: 5) {
-      media(type: MANGA, format: NOVEL, sort: TRENDING_DESC, isAdult: false) { ...Campos }
+      media(type: MANGA, format: NOVEL, sort: TRENDING_DESC, isAdult: $isAdult) { ...Campos }
     }
     topAnimes: Page(page: 1, perPage: 5) {
-      media(type: ANIME, sort: SCORE_DESC, popularity_greater: 50000, isAdult: false) { ...Top }
+      media(type: ANIME, sort: SCORE_DESC, popularity_greater: 50000, isAdult: $isAdult) { ...Top }
     }
     topMangas: Page(page: 1, perPage: 5) {
-      media(type: MANGA, format_in: [MANGA, ONE_SHOT], sort: SCORE_DESC, popularity_greater: 20000, isAdult: false) { ...Top }
+      media(type: MANGA, format_in: [MANGA, ONE_SHOT], sort: SCORE_DESC, popularity_greater: 20000, isAdult: $isAdult) { ...Top }
     }
     topNovels: Page(page: 1, perPage: 5) {
-      media(type: MANGA, format: NOVEL, sort: SCORE_DESC, popularity_greater: 5000, isAdult: false) { ...Top }
+      media(type: MANGA, format: NOVEL, sort: SCORE_DESC, popularity_greater: 5000, isAdult: $isAdult) { ...Top }
     }
   }
 
@@ -148,7 +148,10 @@ const QUERY_HOME = /* GraphQL */ `
   ${FRAGMENTO_CAMPOS}
 `;
 
-export async function buscarHome(): Promise<DadosHome> {
+// 08/12/2026: verAdulto = true só para quem pode ver +18 (src/lib/conteudo-adulto.ts).
+// Sem a variável $isAdult a AniList não filtra; com false, esconde as obras +18.
+// antes: export async function buscarHome(): Promise<DadosHome> { (isAdult: false fixo na consulta)
+export async function buscarHome(verAdulto = false): Promise<DadosHome> {
   const t = temporadaAtual();
   // Versão anterior:
   // const data = await consultar<{ emAlta: ...; temporada: ...; top: { media: ItemTop[] } }>(QUERY_HOME, ...);
@@ -162,7 +165,7 @@ export async function buscarHome(): Promise<DadosHome> {
     topAnimes: Lista<ItemTop>;
     topMangas: Lista<ItemTop>;
     topNovels: Lista<ItemTop>;
-  }>(QUERY_HOME, { season: t.season, seasonYear: t.ano });
+  }>(QUERY_HOME, { season: t.season, seasonYear: t.ano, ...(verAdulto ? {} : { isAdult: false }) });
 
   const destaques = [...data.emAlta.media, data.mangasEmAlta.media[0], data.novelsEmAlta.media[0]].filter(
     (m): m is Midia => !!m,
