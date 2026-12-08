@@ -4,6 +4,42 @@
 import { bancoConfigurado, prisma } from "./db";
 import { avaliarConquistas, ESTATISTICAS_VAZIAS, type Estatisticas } from "./conquistas";
 import { calcularXp, type TipoLista } from "./lista";
+import { ehAvatarDoSite } from "./avatares"; // Fase 2 (08/12/2026)
+import { classificacao, minhaPosicao } from "./comunidade-servidor";
+
+/** Formatos da AniList contados como OVA (Fase 2) */
+const FORMATOS_OVA = new Set(["OVA", "ONA", "SPECIAL"]);
+
+/** Fase 2 (08/12/2026): números dos comentários (primeiro a comentar, spoilers, obras diferentes). */
+async function numerosDeComentarios(userId: string) {
+  const meus = await prisma.comentario.findMany({
+    where: { userId, oculto: false },
+    select: { alvoTipo: true, alvoId: true, spoiler: true, createdAt: true },
+  });
+  const comentariosSpoiler = meus.filter((c) => c.spoiler).length;
+  // Primeiro comentário meu em cada alvo
+  const primeiroMeu = new Map<string, number>();
+  for (const c of meus) {
+    const k = `${c.alvoTipo}:${c.alvoId}`;
+    const t = c.createdAt.getTime();
+    if (!primeiroMeu.has(k) || t < primeiroMeu.get(k)!) primeiroMeu.set(k, t);
+  }
+  const obrasComentadas = [...primeiroMeu.keys()].filter((k) => !k.startsWith("PERSONAGEM:")).length;
+  let primeiroAComentar = 0;
+  if (primeiroMeu.size) {
+    const ids = [...new Set(meus.map((c) => c.alvoId))];
+    const grupos = await prisma.comentario.groupBy({
+      by: ["alvoTipo", "alvoId"],
+      where: { alvoId: { in: ids }, oculto: false },
+      _min: { createdAt: true },
+    });
+    for (const g of grupos) {
+      const meu = primeiroMeu.get(`${g.alvoTipo}:${g.alvoId}`);
+      if (meu !== undefined && g._min.createdAt && g._min.createdAt.getTime() === meu) primeiroAComentar++;
+    }
+  }
+  return { comentariosSpoiler, obrasComentadas, primeiroAComentar };
+}
 
 async function seguro<T>(fn: () => Promise<T>, padrao: T): Promise<T> {
   try {
@@ -24,8 +60,9 @@ export type DadosConquistas = {
 export async function dadosDeConquistas(userId: string): Promise<DadosConquistas> {
   if (!bancoConfigurado) return { estatisticas: ESTATISTICAS_VAZIAS, resgatadas: {}, xpLista: 0 };
 
-  const [itens, user, publico, recebidas, favoritos, comEstrelas, comentarios, amigos] = await Promise.all([
-    prisma.itemLista.findMany({ where: { userId }, select: { tipo: true, status: true, nota: true, progresso: true } }),
+  const [itens, user, publico, recebidas, favoritos, comEstrelas, comentarios, amigos, numComentarios, denunciasAceitas, ranking] = await Promise.all([
+    // prisma.itemLista.findMany({ where: { userId }, select: { tipo: true, status: true, nota: true, progresso: true } }), // antes da Fase 2
+    prisma.itemLista.findMany({ where: { userId }, select: { tipo: true, status: true, nota: true, progresso: true, formato: true, total: true } }),
     prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true, image: true, moldura: true, raca: true, classe: true, universo: true } }),
     seguro(() => prisma.perfilPublico.count({ where: { userId } }), 0),
     seguro(() => prisma.conquistaResgatada.findMany({ where: { userId }, select: { conquistaId: true, xp: true } }), []),
@@ -33,6 +70,10 @@ export async function dadosDeConquistas(userId: string): Promise<DadosConquistas
     seguro(() => prisma.personagemFavorito.count({ where: { userId, nota: { not: null } } }), 0),
     seguro(() => prisma.comentario.count({ where: { userId, oculto: false } }), 0),
     seguro(() => prisma.amizade.count({ where: { status: "ACEITA", OR: [{ deId: userId }, { paraId: userId }] } }), 0),
+    // Fase 2 (08/12/2026)
+    seguro(() => numerosDeComentarios(userId), { comentariosSpoiler: 0, obrasComentadas: 0, primeiroAComentar: 0 }),
+    seguro(() => prisma.comentarioDenuncia.count({ where: { userId, comentario: { oculto: true } } }), 0),
+    seguro(async () => minhaPosicao(await classificacao(), userId)?.posicao ?? 0, 0),
   ]);
 
   const porTipo: Record<TipoLista, number> = { ANIME: 0, MANGA: 0, NOVEL: 0 };
@@ -42,7 +83,37 @@ export async function dadosDeConquistas(userId: string): Promise<DadosConquistas
   let planejados = 0;
   let episodios = 0;
   let capitulos = 0;
+  // Fase 2 (08/12/2026)
+  let ovasCompletos = 0;
+  let filmesComNota = 0;
+  let obraLonga = false;
+  let animesCompletos = 0;
+  let animesAbandonados = 0;
+  let oneShots = 0;
+  let novelsCompletas = 0;
+  let novelsIniciadas = 0;
+  let capitulosNovel = 0;
+  let emAndamento = 0;
+  const notasUsadas = new Set<number>();
   for (const i of itens) {
+    const formato = i.formato ?? "";
+    if (i.nota !== null) notasUsadas.add(i.nota);
+    if (i.status === "ATUAL") emAndamento++;
+    if (i.tipo === "ANIME") {
+      if (i.status === "COMPLETO") {
+        animesCompletos++;
+        if (FORMATOS_OVA.has(formato)) ovasCompletos++;
+        if (Math.max(i.total ?? 0, i.progresso) > 500) obraLonga = true;
+      }
+      if (i.status === "ABANDONADO") animesAbandonados++;
+      if (formato === "MOVIE" && i.nota !== null) filmesComNota++;
+    }
+    if (formato === "ONE_SHOT") oneShots++;
+    if (i.tipo === "NOVEL") {
+      if (i.status === "COMPLETO") novelsCompletas++;
+      if (i.progresso >= 1) novelsIniciadas++;
+      capitulosNovel += i.progresso;
+    }
     porTipo[i.tipo as TipoLista] = (porTipo[i.tipo as TipoLista] ?? 0) + 1;
     if (i.status === "COMPLETO") completos++;
     if (i.status === "PLANEJADO") planejados++;
@@ -76,6 +147,22 @@ export async function dadosDeConquistas(userId: string): Promise<DadosConquistas
     personagensComNota: comEstrelas,
     comentarios,
     amigos,
+    ovasCompletos,
+    filmesComNota,
+    obraLonga,
+    animesCompletos,
+    animesAbandonados,
+    oneShots,
+    novelsCompletas,
+    novelsIniciadas,
+    capitulosNovel,
+    emAndamento,
+    notasDiferentes: notasUsadas.size,
+    ...numComentarios,
+    denunciasAceitas,
+    avatarDoSite: ehAvatarDoSite(user?.image),
+    posicaoRanking: ranking,
+    conquistasLiberadas: 0, // calculado em avaliarConquistas
   };
   return { estatisticas, resgatadas, xpLista };
 }

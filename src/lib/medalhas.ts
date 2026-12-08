@@ -7,6 +7,10 @@ export const ICONES_CONQUISTA = [
   "chama-eterna", "devorador", "lenda-viva", "veterano", "popular", "avaliador-estrela",
   "primeiro-comentario", "primeiro-amigo", "perfil-completo", "selo-ouro", "perfeccionista",
   "embaixador", "obra-prima", "curador", "desbravador",
+  // Fase 2 (08/12/2026): conquistas novas
+  "leitor-avido", "biblioteca-cheia", "membro-fiel", "benfeitor", "desafio-diario", "campeao-evento", "top-10",
+  "nivel-50", "nivel-100", "primeira-analise", "voz-comunidade", "conversador", "revisao-impecavel", "viral",
+  "primeiro-envio", "guardiao", "cacador-joias", "mentor", "patrono",
 ] as const;
 export type IconeConquista = (typeof ICONES_CONQUISTA)[number];
 export type NivelMedalha = 1 | 2 | 3 | 4;

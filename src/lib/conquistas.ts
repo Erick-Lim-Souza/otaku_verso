@@ -29,6 +29,35 @@ export type Estatisticas = {
   personagensComNota: number;
   comentarios: number;
   amigos: number;
+  // Fase 2 (08/12/2026)
+  /** OVAs, ONAs e especiais completos (pelo formato salvo da AniList) */
+  ovasCompletos: number;
+  filmesComNota: number;
+  /** completou um anime com mais de 500 episódios */
+  obraLonga: boolean;
+  animesCompletos: number;
+  animesAbandonados: number;
+  oneShots: number;
+  novelsCompletas: number;
+  /** novels com pelo menos 1 capítulo marcado */
+  novelsIniciadas: number;
+  capitulosNovel: number;
+  /** obras em andamento (Assistindo/Lendo) */
+  emAndamento: number;
+  /** quantos valores de nota diferentes já usou (1 a 10) */
+  notasDiferentes: number;
+  /** obras em que fez o primeiro comentário */
+  primeiroAComentar: number;
+  comentariosSpoiler: number;
+  /** obras diferentes comentadas (sem contar personagens) */
+  obrasComentadas: number;
+  /** denúncias feitas em comentários que acabaram ocultados */
+  denunciasAceitas: number;
+  avatarDoSite: boolean;
+  /** posição no ranking de /comunidade (0 = fora do ranking ou perfil fechado) */
+  posicaoRanking: number;
+  /** preenchido por avaliarConquistas: quantas conquistas comuns já estão liberadas */
+  conquistasLiberadas: number;
 };
 
 export const ESTATISTICAS_VAZIAS: Estatisticas = {
@@ -50,6 +79,24 @@ export const ESTATISTICAS_VAZIAS: Estatisticas = {
   personagensComNota: 0,
   comentarios: 0,
   amigos: 0,
+  ovasCompletos: 0,
+  filmesComNota: 0,
+  obraLonga: false,
+  animesCompletos: 0,
+  animesAbandonados: 0,
+  oneShots: 0,
+  novelsCompletas: 0,
+  novelsIniciadas: 0,
+  capitulosNovel: 0,
+  emAndamento: 0,
+  notasDiferentes: 0,
+  primeiroAComentar: 0,
+  comentariosSpoiler: 0,
+  obrasComentadas: 0,
+  denunciasAceitas: 0,
+  avatarDoSite: false,
+  posicaoRanking: 0,
+  conquistasLiberadas: 0,
 };
 
 export const GRUPOS = [
@@ -77,6 +124,10 @@ type Conquista = {
   nivel: NivelMedalha;
   /** XP recebido ao apertar "Receber" */
   xp: number;
+  /** Secreta (08/12/2026): nome e descrição ficam escondidos até liberar */
+  secreta?: boolean;
+  /** Conta outras conquistas (Mestre das Conquistas): é avaliada por último */
+  contaConquistas?: boolean;
   /** Quanto o jogador já tem e quanto precisa. Liberada quando atual >= meta. */
   progresso: (e: Estatisticas) => { atual: number; meta: number };
 };
@@ -89,7 +140,23 @@ function nivelDoDegrau(i: number, n: number): NivelMedalha {
 
 /** Conquistas únicas: a moldura vem do XP (até 25 = Bronze, 50 = Prata, 100 ou mais = Ouro). */
 function molduraDoXp(xp: number): NivelMedalha {
-  return xp >= 100 ? 3 : xp >= 50 ? 2 : 1;
+  // return xp >= 100 ? 3 : xp >= 50 ? 2 : 1; // antes da Fase 2 (08/12/2026)
+  return xp >= 500 ? 4 : xp >= 100 ? 3 : xp >= 50 ? 2 : 1;
+}
+
+/** Conquista única com meta numérica (ex.: 10 OVAs). A moldura vem do XP. */
+function meta(
+  grupo: GrupoId,
+  id: string,
+  nome: string,
+  descricao: string,
+  icone: IconeConquista,
+  xp: number,
+  alvo: number,
+  valor: (e: Estatisticas) => number,
+  extra: Partial<Pick<Conquista, "secreta" | "contaConquistas">> = {},
+): Conquista {
+  return { id, grupo, nome, descricao, emblema: "🏅", icone, nivel: molduraDoXp(xp), xp, progresso: (e) => ({ atual: valor(e), meta: alvo }), ...extra };
 }
 
 /** Recompensa pela dificuldade: o primeiro degrau dá 10 XP e o último 500 XP. */
@@ -385,6 +452,42 @@ export const CONQUISTAS: Conquista[] = [
     (m) => `Tenha ${plural(m, "amigo", "amigos")} no OtakuVerso.`,
     (e) => e.amigos,
   ),
+  // ===== Fase 2 (08/12/2026): conquistas novas que o site já consegue medir. Ids novos. =====
+  // Formatos
+  meta("formatos", "ovas-10", "Caçador de OVAs", "Complete 10 OVAs, ONAs ou especiais.", "cacador-joias", 100, 10, (e) => e.ovasCompletos),
+  meta("formatos", "filmes-5", "Sessão de cinema", "Dê nota a 5 filmes de anime.", "campeao-evento", 50, 5, (e) => e.filmesComNota),
+  meta("formatos", "one-shots-15", "One-shot hunter", "Tenha 15 one-shots na lista.", "leitor-avido", 50, 15, (e) => e.oneShots),
+  ...degraus(
+    "formatos",
+    "novels-completas",
+    "mentor",
+    [
+      { meta: 1, nome: "Imersão literária", emblema: "📖" },
+      { meta: 5, nome: "Sábio da torre", emblema: "🧙" },
+    ],
+    (m) => (m === 1 ? "Complete a primeira light novel." : `Complete ${fmt(m)} light novels.`),
+    (e) => e.novelsCompletas,
+  ).map((c, i) => ({ ...c, xp: [25, 100][i] })),
+  meta("formatos", "novels-iniciadas-20", "Leitor de prólogos", "Marque pelo menos 1 capítulo em 20 light novels diferentes.", "primeiro-envio", 50, 20, (e) => e.novelsIniciadas),
+  meta("formatos", "capitulos-novel-300", "Mestre das novels longas", "Marque 300 capítulos de light novel.", "biblioteca-cheia", 100, 300, (e) => e.capitulosNovel),
+  // Maratonista
+  meta("maratonista", "obra-longa", "Lenda dos 1000 episódios", "Complete um anime com mais de 500 episódios.", "viral", 250, 1, (e) => (e.obraLonga ? 1 : 0)),
+  meta("maratonista", "zero-drop", "Zero drop", "Complete 10 animes sem nenhum anime abandonado na lista.", "membro-fiel", 100, 10, (e) => (e.animesAbandonados > 0 ? 0 : e.animesCompletos)),
+  meta("maratonista", "em-andamento-10", "Agenda cheia", "Tenha 10 obras em andamento ao mesmo tempo.", "desafio-diario", 25, 10, (e) => e.emAndamento),
+  // Crítico
+  meta("critico", "notas-variadas", "Crítico equilibrado", "Dê nota a 25 obras usando pelo menos 7 notas diferentes.", "voz-comunidade", 50, 32, (e) => Math.min(e.comNota, 25) + Math.min(e.notasDiferentes, 7)),
+  // Comunidade
+  meta("comunidade", "quebra-gelo", "Quebra-gelo", "Seja a primeira pessoa a comentar numa obra.", "primeira-analise", 25, 1, (e) => e.primeiroAComentar),
+  meta("comunidade", "spoilers-15", "Sem spoilers!", "Marque 15 comentários como spoiler.", "guardiao", 50, 15, (e) => e.comentariosSpoiler),
+  meta("comunidade", "obras-comentadas-50", "Veterano dos debates", "Comente em 50 obras diferentes.", "conversador", 100, 50, (e) => e.obrasComentadas),
+  meta("comunidade", "denuncias-5", "Guardião da ordem", "Denuncie 5 comentários que acabaram ocultados.", "revisao-impecavel", 50, 5, (e) => e.denunciasAceitas),
+  // Explorador
+  unica("explorador", "avatar-do-site", "Identidade original", "Use um dos avatares do OtakuVerso.", "🧝", "benfeitor", 10, (e) => e.avatarDoSite),
+  unica("explorador", "top-10", "Top 10 otaku", "Fique entre os 10 primeiros do ranking da Comunidade (perfil público).", "🥇", "top-10", 250, (e) => e.posicaoRanking > 0 && e.posicaoRanking <= 10),
+  meta("explorador", "numero-magico", "Número mágico", "Tenha exatamente 777 episódios ou 777 capítulos marcados.", "patrono", 100, 1, (e) => (e.episodios === 777 || e.capitulos === 777 ? 1 : 0), { secreta: true }),
+  // Jogador
+  meta("jogador", "conquistas-50", "Mestre das conquistas", "Libere 50 conquistas.", "nivel-50", 250, 50, (e) => e.conquistasLiberadas, { contaConquistas: true }),
+  meta("jogador", "conquistas-100", "Divindade do OtakuVerso", "Libere 100 conquistas.", "nivel-100", 500, 100, (e) => e.conquistasLiberadas, { contaConquistas: true }),
 ];
 
 export type ConquistaAvaliada = Omit<Conquista, "progresso"> & { atual: number; meta: number; liberada: boolean; resgatada: boolean };
@@ -395,8 +498,14 @@ export type ConquistaAvaliada = Omit<Conquista, "progresso"> & { atual: number; 
  */
 export function avaliarConquistas(e: Estatisticas, resgatadas: Iterable<string> = []): ConquistaAvaliada[] {
   const recebidas = new Set(resgatadas);
+  // Fase 2 (08/12/2026): primeiro conta as conquistas comuns liberadas, para o "Mestre das Conquistas"
+  const conquistasLiberadas = CONQUISTAS.filter((c) => !c.contaConquistas).filter((c) => {
+    const p = c.progresso(e);
+    return p.atual >= p.meta;
+  }).length;
+  const est = { ...e, conquistasLiberadas };
   return CONQUISTAS.map(({ progresso, ...c }) => {
-    const p = progresso(e);
+    const p = progresso(est);
     const liberada = p.atual >= p.meta;
     return { ...c, atual: Math.min(p.atual, p.meta), meta: p.meta, liberada, resgatada: liberada && recebidas.has(c.id) };
   });

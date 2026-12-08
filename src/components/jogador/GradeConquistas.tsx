@@ -19,6 +19,8 @@ export default function GradeConquistas({
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {conquistas.map((c) => {
         const aReceber = c.liberada && !c.resgatada && Boolean(aoReceber);
+        // Secreta (08/12/2026): esconde nome, descrição e progresso até liberar
+        const oculta = Boolean(c.secreta) && !c.liberada;
         return (
           <li
             key={c.id}
@@ -34,11 +36,11 @@ export default function GradeConquistas({
             <Medalha icone={c.icone} nivel={c.nivel} liberada={c.liberada} tamanho={64} className={`mx-5 my-2 ${aReceber ? "anim-emblema" : ""}`} />
             <div className="min-w-0 flex-1">
               <p className={`font-display text-[22px] leading-tight tracking-[0.03em] ${c.liberada ? "text-neon" : "text-texto"}`}>
-                {c.nome}
+                {oculta ? "Conquista secreta" : c.nome}
                 <span className="sr-only">{c.liberada ? ` (liberada, medalha ${NOMES_NIVEL[c.nivel]})` : " (bloqueada)"}</span>
               </p>
-              <p className="text-xs text-suave">{c.descricao}</p>
-              {!c.liberada && (
+              <p className="text-xs text-suave">{oculta ? "Continue explorando o OtakuVerso para descobrir." : c.descricao}</p>
+              {!c.liberada && !oculta && (
                 <div className="mt-2 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fundo-escuro" aria-hidden="true">
                     <div className="h-full rounded-full bg-neon/70" style={{ width: `${Math.round((c.atual / c.meta) * 100)}%` }} />
