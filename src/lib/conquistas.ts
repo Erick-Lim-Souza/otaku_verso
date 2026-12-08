@@ -128,6 +128,8 @@ type Conquista = {
   secreta?: boolean;
   /** Conta outras conquistas (Mestre das Conquistas): é avaliada por último */
   contaConquistas?: boolean;
+  /** Escada a que pertence (prefixo do id), para a janela de detalhes (08/12/2026) */
+  escada?: string;
   /** Quanto o jogador já tem e quanto precisa. Liberada quando atual >= meta. */
   progresso: (e: Estatisticas) => { atual: number; meta: number };
 };
@@ -185,6 +187,7 @@ function degraus(
     emblema: p.emblema,
     icone,
     nivel: nivelDoDegrau(i, passos.length),
+    escada: prefixo,
     xp: xpDoDegrau(i, passos.length),
     progresso: (e) => ({ atual: valor(e), meta: p.meta }),
   }));
@@ -490,7 +493,18 @@ export const CONQUISTAS: Conquista[] = [
   meta("jogador", "conquistas-100", "Divindade do OtakuVerso", "Libere 100 conquistas.", "nivel-100", 500, 100, (e) => e.conquistasLiberadas, { contaConquistas: true }),
 ];
 
-export type ConquistaAvaliada = Omit<Conquista, "progresso"> & { atual: number; meta: number; liberada: boolean; resgatada: boolean };
+/** A próxima conquista da mesma escada (mostrada na janela de detalhes) */
+export type ProximoDegrau = { nome: string; descricao: string; icone: IconeConquista; nivel: NivelMedalha; xp: number };
+
+// export type ConquistaAvaliada = Omit<Conquista, "progresso"> & { atual: number; meta: number; liberada: boolean; resgatada: boolean }; // antes da janela de detalhes
+export type ConquistaAvaliada = Omit<Conquista, "progresso"> & {
+  atual: number;
+  meta: number;
+  liberada: boolean;
+  resgatada: boolean;
+  /** Janela de detalhes (08/12/2026): posição na escada (1 = primeiro degrau) e a próxima */
+  degrau?: { posicao: number; total: number; proxima: ProximoDegrau | null };
+};
 
 /**
  * Todas as conquistas com o progresso do jogador, na ordem dos grupos.
@@ -504,10 +518,24 @@ export function avaliarConquistas(e: Estatisticas, resgatadas: Iterable<string> 
     return p.atual >= p.meta;
   }).length;
   const est = { ...e, conquistasLiberadas };
+  // Escadas: a lista de cada uma, na ordem (para "degrau 3 de 10" e a próxima conquista)
+  const escadas = new Map<string, Conquista[]>();
+  for (const c of CONQUISTAS) if (c.escada) escadas.set(c.escada, [...(escadas.get(c.escada) ?? []), c]);
   return CONQUISTAS.map(({ progresso, ...c }) => {
     const p = progresso(est);
     const liberada = p.atual >= p.meta;
-    return { ...c, atual: Math.min(p.atual, p.meta), meta: p.meta, liberada, resgatada: liberada && recebidas.has(c.id) };
+    const lista = c.escada ? escadas.get(c.escada) : undefined;
+    let degrau: ConquistaAvaliada["degrau"];
+    if (lista && lista.length > 1) {
+      const i = lista.findIndex((x) => x.id === c.id);
+      const prox = lista[i + 1];
+      degrau = {
+        posicao: i + 1,
+        total: lista.length,
+        proxima: prox ? { nome: prox.nome, descricao: prox.descricao, icone: prox.icone, nivel: prox.nivel, xp: prox.xp } : null,
+      };
+    }
+    return { ...c, atual: Math.min(p.atual, p.meta), meta: p.meta, liberada, resgatada: liberada && recebidas.has(c.id), ...(degrau ? { degrau } : {}) };
   });
 }
 
