@@ -7,10 +7,21 @@ import { desfazerAmizade, responderPedido } from "@/app/acoes/amizade";
 import Avatar from "@/components/conta/Avatar";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 import type { JogadorResumo } from "@/lib/amizade-servidor";
+import { nivelDoXp } from "@/lib/jogador";
 import { conferirConquistas, PEDIDOS_DE_AMIZADE } from "@/lib/janelas";
 
 // Amigos no Perfil (04/12/2026): pedidos que chegaram (Aceitar / Recusar) e a lista de amigos (Desfazer).
-export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: string; de: JogadorResumo }[]; amigos: JogadorResumo[] }) {
+// 08/12/2026: xp (opcional) mostra o nível de cada amigo; o "Desfazer" virou um ícone discreto (com a mesma confirmação).
+// antes: export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: string; de: JogadorResumo }[]; amigos: JogadorResumo[] }) {
+export default function PainelAmigos({
+  pedidos,
+  amigos,
+  xp = {},
+}: {
+  pedidos: { id: string; de: JogadorResumo }[];
+  amigos: JogadorResumo[];
+  xp?: Record<string, number>;
+}) {
   const router = useRouter();
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [ocupado, iniciar] = useTransition();
@@ -80,12 +91,17 @@ export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: strin
             <li key={a.id} className="flex items-center gap-3 rounded-xl border border-borda p-3">
               <Link href={`/jogador/${a.id}`} className="flex min-w-0 flex-1 items-center gap-3 hover:text-neon">
                 <Avatar foto={a.image} classe={a.classe} tamanho={40} moldura={a.moldura} simples />
-                <span className="truncate font-bold">{a.name}</span>
+                {/* antes: <span className="truncate font-bold">{a.name}</span> */}
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-bold transition">{a.name}</span>
+                  {xp[a.id] !== undefined && <span className="text-xs font-bold text-neon/80">Nível {nivelDoXp(xp[a.id]).nivel}</span>}
+                </span>
               </Link>
               <button
                 type="button"
                 disabled={ocupado}
                 aria-label={`Desfazer amizade com ${a.name}`}
+                title="Remover amigo"
                 onClick={() =>
                   setAviso({
                     tipo: "confirmar",
@@ -95,9 +111,15 @@ export default function PainelAmigos({ pedidos, amigos }: { pedidos: { id: strin
                     aoConfirmar: () => rodar(() => desfazerAmizade(a.id)),
                   })
                 }
-                className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-apagado transition hover:text-red-300"
+                // antes: className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-apagado transition hover:text-red-300" com o texto "Desfazer"
+                className="shrink-0 rounded-lg p-2 text-apagado transition hover:bg-red-500/10 hover:text-red-300 disabled:opacity-60"
               >
-                Desfazer
+                {/* Ícone "remover pessoa" */}
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="9" cy="8" r="4" />
+                  <path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1" />
+                  <path d="M16 11h6" />
+                </svg>
               </button>
             </li>
           ))}

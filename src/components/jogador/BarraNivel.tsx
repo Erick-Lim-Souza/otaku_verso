@@ -7,14 +7,22 @@ export default function BarraNivel({ xp, className = "" }: { xp: number; classNa
   const pct = Math.round((n.atual / n.proximo) * 100);
   return (
     <div className={className}>
+      {/* antes (até 08/12/2026): texto em text-apagado, escuro demais sobre o cartão
       <div className="mb-1 flex justify-between text-xs font-bold text-apagado">
         <span>XP</span>
         <span>
           {n.atual} / {n.proximo}
         </span>
+      </div> */}
+      <div className="mb-1 flex items-center justify-between text-xs font-bold">
+        <span className="tracking-[0.08em] text-neon">XP ATUAL</span>
+        <span className="text-texto">
+          {n.atual.toLocaleString("pt-BR")} <span className="text-suave">/ {n.proximo.toLocaleString("pt-BR")} XP</span>
+        </span>
       </div>
+      {/* antes: className="h-2.5 overflow-hidden rounded-full bg-fundo-escuro" */}
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-fundo-escuro"
+        className="h-2.5 overflow-hidden rounded-full bg-black/60 ring-1 ring-white/10"
         role="progressbar"
         aria-label="Experiência até o próximo nível"
         aria-valuenow={n.atual}

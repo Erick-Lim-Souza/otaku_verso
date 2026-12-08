@@ -8,7 +8,7 @@ import { bancoConfigurado } from "@/lib/db";
 import { nivelDoXp } from "@/lib/jogador";
 import Avatar from "@/components/conta/Avatar";
 import { XP } from "@/lib/lista";
-import { resumoDaLista } from "@/lib/lista-servidor";
+import { resumoDaLista, xpDosJogadores } from "@/lib/lista-servidor";
 import BarraNivel from "@/components/jogador/BarraNivel";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
 import Medalha from "@/components/conquistas/Medalha";
@@ -80,6 +80,7 @@ export default async function Page(props: PageProps<"/perfil">) {
   const favoritos = u ? await favoritosDoJogador(u.id, 12) : [];
   // Amizades (04/12/2026)
   const [pedidos, amigos] = u ? await Promise.all([pedidosRecebidos(u.id), amigosDe(u.id)]) : [[], []];
+  const xpAmigos = await xpDosJogadores(amigos.map((a) => a.id)); // nível no card de Amigos (08/12/2026)
 
   return (
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
@@ -164,7 +165,8 @@ export default async function Page(props: PageProps<"/perfil">) {
       </section>
 
       {/* Amigos e pedidos de amizade (04/12/2026) */}
-      {u && <PainelAmigos pedidos={pedidos} amigos={amigos} />}
+      {/* antes: <PainelAmigos pedidos={pedidos} amigos={amigos} /> */}
+      {u && <PainelAmigos pedidos={pedidos} amigos={amigos} xp={xpAmigos} />}
 
       {/* Personagens favoritos (04/12/2026) */}
       {u && (

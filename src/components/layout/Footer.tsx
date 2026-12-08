@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import BotaoRodape from "./BotaoRodape";
 import { BIBLIOTECA_ISEKAI_URL } from "@/lib/parceiros";
 
 // ---------------------------------------------------------------------------
@@ -88,12 +89,9 @@ export default function Footer() {
           <span className="inline-flex h-12 items-center rounded-xl border-2 border-neon px-6 text-[15px] font-extrabold text-neon">
             Criar conta grátis · em breve
           </span> */}
-          <Link
-            href="/cadastro"
-            className="inline-flex h-12 items-center rounded-xl border-2 border-neon px-6 text-[15px] font-extrabold text-neon transition hover:bg-neon hover:text-neon-escuro"
-          >
-            Criar conta grátis
-          </Link>
+          {/* antes (até 08/12/2026), aparecia até para quem já tinha entrado:
+          <Link href="/cadastro" className="inline-flex h-12 ... text-neon ...">Criar conta grátis</Link> */}
+          <BotaoRodape />
         </div>
       </div>
 

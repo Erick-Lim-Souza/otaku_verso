@@ -62,3 +62,28 @@ export async function xpRecebido(userId: string): Promise<number> {
     return 0;
   }
 }
+
+/**
+ * XP de vários jogadores de uma vez (08/12/2026): usado no card de Amigos para mostrar o nível de cada um.
+ * Mesma conta de resumoDaLista (lista + conquistas recebidas), mas em 4 consultas para todos juntos.
+ */
+export async function xpDosJogadores(ids: string[]): Promise<Record<string, number>> {
+  const xp: Record<string, number> = {};
+  if (!bancoConfigurado || ids.length === 0) return xp;
+  try {
+    const [total, completos, comNota, recebido] = await Promise.all([
+      prisma.itemLista.groupBy({ by: ["userId"], where: { userId: { in: ids } }, _count: { _all: true } }),
+      prisma.itemLista.groupBy({ by: ["userId"], where: { userId: { in: ids }, status: "COMPLETO" }, _count: { _all: true } }),
+      prisma.itemLista.groupBy({ by: ["userId"], where: { userId: { in: ids }, nota: { not: null } }, _count: { _all: true } }),
+      prisma.conquistaResgatada.groupBy({ by: ["userId"], where: { userId: { in: ids } }, _sum: { xp: true } }).catch(() => []),
+    ]);
+    const contar = (linhas: { userId: string; _count: { _all: number } }[], id: string) => linhas.find((l) => l.userId === id)?._count._all ?? 0;
+    for (const id of ids) {
+      const daLista = calcularXp({ total: contar(total, id), completos: contar(completos, id), comNota: contar(comNota, id) });
+      xp[id] = daLista + (recebido.find((r) => r.userId === id)?._sum.xp ?? 0);
+    }
+  } catch (erro) {
+    console.error("Falha ao calcular o XP dos amigos:", erro);
+  }
+  return xp;
+}
