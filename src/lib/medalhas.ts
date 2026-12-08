@@ -11,6 +11,9 @@ export const ICONES_CONQUISTA = [
   "leitor-avido", "biblioteca-cheia", "membro-fiel", "benfeitor", "desafio-diario", "campeao-evento", "top-10",
   "nivel-50", "nivel-100", "primeira-analise", "voz-comunidade", "conversador", "revisao-impecavel", "viral",
   "primeiro-envio", "guardiao", "cacador-joias", "mentor", "patrono",
+  // 200 conquistas (08/12/2026)
+  "primeiro-passo", "favorito", "debatedor", "editor-mestre", "arquiteto", "influenciador",
+  "apoiador", "mecenas", "coracao-ouro", "pioneiro", "uniao-otaku",
 ] as const;
 export type IconeConquista = (typeof ICONES_CONQUISTA)[number];
 export type NivelMedalha = 1 | 2 | 3 | 4;

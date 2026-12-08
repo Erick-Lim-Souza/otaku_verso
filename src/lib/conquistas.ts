@@ -56,9 +56,33 @@ export type Estatisticas = {
   avatarDoSite: boolean;
   /** posição no ranking de /comunidade (0 = fora do ranking ou perfil fechado) */
   posicaoRanking: number;
+  // 200 conquistas (08/12/2026): números separados por tipo
+  tipos: Record<TipoLista, NumerosDoTipo>;
+  tvCompletos: number;
+  filmesCompletos: number;
+  tvShortCompletos: number;
+  onaCompletos: number;
+  capitulosManga: number;
+  /** completou um mangá com mais de 200 capítulos */
+  mangaLonga: boolean;
+  /** completou uma novel com mais de 500 capítulos */
+  novelLonga: boolean;
   /** preenchido por avaliarConquistas: quantas conquistas comuns já estão liberadas */
   conquistasLiberadas: number;
 };
+
+/** Números de um tipo (anime, mangá ou novel) para as conquistas separadas (08/12/2026) */
+export type NumerosDoTipo = {
+  completos: number;
+  comNota: number;
+  notaDez: number;
+  somaNotas: number;
+  planejados: number;
+  emAndamento: number;
+  /** completou uma obra com 100 ou mais episódios/capítulos */
+  longa100: boolean;
+};
+export const NUMEROS_TIPO_VAZIOS: NumerosDoTipo = { completos: 0, comNota: 0, notaDez: 0, somaNotas: 0, planejados: 0, emAndamento: 0, longa100: false };
 
 export const ESTATISTICAS_VAZIAS: Estatisticas = {
   total: 0,
@@ -96,6 +120,14 @@ export const ESTATISTICAS_VAZIAS: Estatisticas = {
   denunciasAceitas: 0,
   avatarDoSite: false,
   posicaoRanking: 0,
+  tipos: { ANIME: NUMEROS_TIPO_VAZIOS, MANGA: NUMEROS_TIPO_VAZIOS, NOVEL: NUMEROS_TIPO_VAZIOS },
+  tvCompletos: 0,
+  filmesCompletos: 0,
+  tvShortCompletos: 0,
+  onaCompletos: 0,
+  capitulosManga: 0,
+  mangaLonga: false,
+  novelLonga: false,
   conquistasLiberadas: 0,
 };
 
@@ -103,7 +135,10 @@ export const GRUPOS = [
   { id: "colecionador", nome: "Colecionador", descricao: "Obras na sua lista" },
   { id: "maratonista", nome: "Maratonista", descricao: "Obras completas" },
   { id: "critico", nome: "Crítico", descricao: "Notas dadas" },
-  { id: "formatos", nome: "Anime, mangá e novel", descricao: "Cada formato na lista" },
+  // { id: "formatos", nome: "Anime, mangá e novel", descricao: "Cada formato na lista" }, // até 08/12/2026: virou 3 grupos
+  { id: "anime", nome: "Anime", descricao: "Animes na lista, completos, notas e formatos" },
+  { id: "manga", nome: "Mangá", descricao: "Mangás na lista, completos, notas e capítulos" },
+  { id: "novel", nome: "Light Novel", descricao: "Novels na lista, completas, notas e capítulos" },
   { id: "dedicacao", nome: "Dedicação", descricao: "Episódios e capítulos" },
   { id: "jogador", nome: "Jogador", descricao: "Níveis alcançados" },
   { id: "explorador", nome: "Explorador", descricao: "Perfil e conta" },
@@ -200,6 +235,82 @@ function unica(grupo: GrupoId, id: string, nome: string, descricao: string, embl
   return { id, grupo, nome, descricao, emblema, icone, nivel: molduraDoXp(xp), xp, progresso: (e) => ({ atual: feito(e) ? 1 : 0, meta: 1 }) };
 }
 
+/** 200 conquistas (08/12/2026): escadas parecidas para Anime, Mangá e Light Novel, cada uma separada. */
+const TEXTO_TIPO: Record<TipoLista, { id: string; grupo: GrupoId; um: string; varios: string; obra: string; icone: IconeConquista; artigo: "o" | "a" }> = {
+  ANIME: { id: "anime", grupo: "anime", um: "anime", varios: "animes", obra: "Anime", icone: "pioneiro", artigo: "o" },
+  MANGA: { id: "manga", grupo: "manga", um: "mangá", varios: "mangás", obra: "Mangá", icone: "favorito", artigo: "o" },
+  NOVEL: { id: "novel", grupo: "novel", um: "light novel", varios: "light novels", obra: "Novel", icone: "mentor", artigo: "a" },
+};
+
+function porTipo(tipo: TipoLista): Conquista[] {
+  const t = TEXTO_TIPO[tipo];
+  const n = (e: Estatisticas) => e.tipos[tipo];
+  const media = (e: Estatisticas) => (n(e).comNota ? n(e).somaNotas / n(e).comNota : 0);
+  // Novel: 1 e 5 completas já existem (novels-completas-1 e -5)
+  const completas = tipo === "NOVEL" ? [10, 25, 50, 100] : [1, 5, 10, 25, 50, 100];
+  const feitos = t.artigo === "a" ? "completas" : "completos";
+  const nomesCompletas: Record<number, string> = {
+    1: `Primeiro ${t.um} completo`, // só anime e mangá (a novel começa em 10)
+    5: `Cinco ${t.varios} ${feitos}`,
+    10: `Dez ${t.varios} no currículo`,
+    25: `Veterano de ${t.varios}`,
+    50: `Mestre de ${t.varios}`,
+    100: `Cem ${t.varios} ${feitos}`,
+  };
+  const passo = (meta: number, nome: string) => ({ meta, nome, emblema: "🏅" });
+  return [
+    ...degraus(
+      t.grupo,
+      `${t.id}-completas`,
+      t.icone,
+      completas.map((m) => passo(m, nomesCompletas[m])),
+      (m) => (m === 1 ? `Complete ${t.artigo === "a" ? "a primeira" : "o primeiro"} ${t.um}.` : `Complete ${fmt(m)} ${t.varios}.`),
+      (e) => n(e).completos,
+    ),
+    ...degraus(
+      t.grupo,
+      `${t.id}-notas`,
+      "editor-mestre",
+      [passo(1, `Primeira nota de ${t.um}`), passo(10, `Crítico de ${t.varios}`), passo(25, `Olho treinado (${t.obra})`), passo(50, `Jurado de ${t.varios}`), passo(100, `Oráculo de ${t.varios}`)],
+      (m) => (m === 1 ? `Dê nota a ${t.artigo === "a" ? "uma" : "um"} ${t.um}.` : `Dê nota a ${fmt(m)} ${t.varios}.`),
+      (e) => n(e).comNota,
+    ),
+    ...degraus(
+      t.grupo,
+      `${t.id}-nota10`,
+      "coracao-ouro",
+      [passo(1, `Nota 10 (${t.obra})`), passo(5, `Cinco obras-primas (${t.obra})`), passo(10, `Galeria de obras-primas (${t.obra})`)],
+      (m) => (m === 1 ? `Dê nota 10 a ${t.artigo === "a" ? "uma" : "um"} ${t.um}.` : `Dê nota 10 a ${fmt(m)} ${t.varios}.`),
+      (e) => n(e).notaDez,
+    ),
+    ...degraus(
+      t.grupo,
+      `${t.id}-planejados`,
+      "arquiteto",
+      [passo(5, `Planos de ${t.varios}`), passo(25, `Fila de ${t.varios}`)],
+      (m) => `Tenha ${fmt(m)} ${t.varios} como Planejado.`,
+      (e) => n(e).planejados,
+    ).map((c, i) => ({ ...c, xp: [10, 50][i] })),
+    meta(t.grupo, `${t.id}-andamento-5`, `Vários ao mesmo tempo (${t.obra})`, `Tenha 5 ${t.varios} em andamento ao mesmo tempo.`, "influenciador", 25, 5, (e) => n(e).emAndamento),
+    meta(t.grupo, `${t.id}-exigente`, `Crítico exigente (${t.obra})`, `Dê nota a 20 ${t.varios} com média 6 ou menos.`, "debatedor", 50, 20, (e) =>
+      media(e) <= 6 ? n(e).comNota : Math.min(n(e).comNota, 19),
+    ),
+    meta(t.grupo, `${t.id}-coracao-mole`, `Coração mole (${t.obra})`, `Dê nota a 20 ${t.varios} com média 9 ou mais.`, "apoiador", 50, 20, (e) =>
+      media(e) >= 9 ? n(e).comNota : Math.min(n(e).comNota, 19),
+    ),
+    meta(
+      t.grupo,
+      `${t.id}-longa-100`,
+      `Jornada longa (${t.obra})`,
+      `Complete ${t.artigo === "a" ? "uma" : "um"} ${t.um} com 100 ou mais ${tipo === "ANIME" ? "episódios" : "capítulos"}.`,
+      "mecenas",
+      50,
+      1,
+      (e) => (n(e).longa100 ? 1 : 0),
+    ),
+  ];
+}
+
 export const CONQUISTAS: Conquista[] = [
   // Colecionador (10)
   ...degraus(
@@ -261,7 +372,7 @@ export const CONQUISTAS: Conquista[] = [
   ),
   // Formatos (24)
   ...degraus(
-    "formatos",
+    "anime",
     "anime",
     "explorador",
     [
@@ -278,7 +389,7 @@ export const CONQUISTAS: Conquista[] = [
     (e) => e.porTipo.ANIME,
   ),
   ...degraus(
-    "formatos",
+    "manga",
     "manga",
     "primeira-leitura",
     [
@@ -295,7 +406,7 @@ export const CONQUISTAS: Conquista[] = [
     (e) => e.porTipo.MANGA,
   ),
   ...degraus(
-    "formatos",
+    "novel",
     "novel",
     "noite-em-claro",
     [
@@ -457,11 +568,11 @@ export const CONQUISTAS: Conquista[] = [
   ),
   // ===== Fase 2 (08/12/2026): conquistas novas que o site já consegue medir. Ids novos. =====
   // Formatos
-  meta("formatos", "ovas-10", "Caçador de OVAs", "Complete 10 OVAs, ONAs ou especiais.", "cacador-joias", 100, 10, (e) => e.ovasCompletos),
-  meta("formatos", "filmes-5", "Sessão de cinema", "Dê nota a 5 filmes de anime.", "campeao-evento", 50, 5, (e) => e.filmesComNota),
-  meta("formatos", "one-shots-15", "One-shot hunter", "Tenha 15 one-shots na lista.", "leitor-avido", 50, 15, (e) => e.oneShots),
+  meta("anime", "ovas-10", "Caçador de OVAs", "Complete 10 OVAs, ONAs ou especiais.", "cacador-joias", 100, 10, (e) => e.ovasCompletos),
+  meta("anime", "filmes-5", "Sessão de cinema", "Dê nota a 5 filmes de anime.", "campeao-evento", 50, 5, (e) => e.filmesComNota),
+  meta("manga", "one-shots-15", "One-shot hunter", "Tenha 15 one-shots na lista.", "leitor-avido", 50, 15, (e) => e.oneShots),
   ...degraus(
-    "formatos",
+    "novel",
     "novels-completas",
     "mentor",
     [
@@ -471,8 +582,8 @@ export const CONQUISTAS: Conquista[] = [
     (m) => (m === 1 ? "Complete a primeira light novel." : `Complete ${fmt(m)} light novels.`),
     (e) => e.novelsCompletas,
   ).map((c, i) => ({ ...c, xp: [25, 100][i] })),
-  meta("formatos", "novels-iniciadas-20", "Leitor de prólogos", "Marque pelo menos 1 capítulo em 20 light novels diferentes.", "primeiro-envio", 50, 20, (e) => e.novelsIniciadas),
-  meta("formatos", "capitulos-novel-300", "Mestre das novels longas", "Marque 300 capítulos de light novel.", "biblioteca-cheia", 100, 300, (e) => e.capitulosNovel),
+  meta("novel", "novels-iniciadas-20", "Leitor de prólogos", "Marque pelo menos 1 capítulo em 20 light novels diferentes.", "primeiro-envio", 50, 20, (e) => e.novelsIniciadas),
+  meta("novel", "capitulos-novel-300", "Mestre das novels longas", "Marque 300 capítulos de light novel.", "biblioteca-cheia", 100, 300, (e) => e.capitulosNovel),
   // Maratonista
   meta("maratonista", "obra-longa", "Lenda dos 1000 episódios", "Complete um anime com mais de 500 episódios.", "viral", 250, 1, (e) => (e.obraLonga ? 1 : 0)),
   meta("maratonista", "zero-drop", "Zero drop", "Complete 10 animes sem nenhum anime abandonado na lista.", "membro-fiel", 100, 10, (e) => (e.animesAbandonados > 0 ? 0 : e.animesCompletos)),
@@ -491,6 +602,80 @@ export const CONQUISTAS: Conquista[] = [
   // Jogador
   meta("jogador", "conquistas-50", "Mestre das conquistas", "Libere 50 conquistas.", "nivel-50", 250, 50, (e) => e.conquistasLiberadas, { contaConquistas: true }),
   meta("jogador", "conquistas-100", "Divindade do OtakuVerso", "Libere 100 conquistas.", "nivel-100", 500, 100, (e) => e.conquistasLiberadas, { contaConquistas: true }),
+  // ===== 200 conquistas (08/12/2026): Anime, Mangá e Light Novel separados. Ids novos. =====
+  ...porTipo("ANIME"),
+  ...porTipo("MANGA"),
+  ...porTipo("NOVEL"),
+  // Só de anime
+  ...degraus(
+    "anime",
+    "anime-tv",
+    "uniao-otaku",
+    [
+      { meta: 5, nome: "Temporada fechada", emblema: "📺" },
+      { meta: 25, nome: "Grade de TV", emblema: "📺" },
+      { meta: 50, nome: "Canal próprio", emblema: "📺" },
+    ],
+    (m) => `Complete ${fmt(m)} animes de TV.`,
+    (e) => e.tvCompletos,
+  ),
+  ...degraus(
+    "anime",
+    "anime-filmes-completos",
+    "campeao-evento",
+    [
+      { meta: 1, nome: "Primeira sessão", emblema: "🎬" },
+      { meta: 10, nome: "Cinéfilo otaku", emblema: "🎬" },
+      { meta: 25, nome: "Festival de cinema", emblema: "🎬" },
+    ],
+    (m) => (m === 1 ? "Complete um filme de anime." : `Complete ${fmt(m)} filmes de anime.`),
+    (e) => e.filmesCompletos,
+  ),
+  meta("anime", "anime-tv-short-5", "Pílulas de anime", "Complete 5 animes curtos (TV Short).", "primeiro-passo", 25, 5, (e) => e.tvShortCompletos),
+  meta("anime", "anime-ona-5", "Nascido na web", "Complete 5 ONAs.", "cacador-joias", 50, 5, (e) => e.onaCompletos),
+  // Só de mangá
+  ...degraus(
+    "manga",
+    "manga-capitulos",
+    "devorador",
+    [
+      { meta: 50, nome: "Virando páginas", emblema: "📄" },
+      { meta: 250, nome: "Leitor de bancas", emblema: "📄" },
+      { meta: 500, nome: "Tankobon atrás de tankobon", emblema: "📄" },
+      { meta: 2000, nome: "Devorador de mangás", emblema: "📄" },
+      { meta: 10000, nome: "Lenda das bancas", emblema: "📄" },
+    ],
+    (m) => `Marque ${fmt(m)} capítulos de mangá lidos.`,
+    (e) => e.capitulosManga,
+  ),
+  ...degraus(
+    "manga",
+    "manga-one-shot",
+    "leitor-avido",
+    [
+      { meta: 1, nome: "Tiro certeiro", emblema: "🎯" },
+      { meta: 5, nome: "Colecionador de one-shots", emblema: "🎯" },
+    ],
+    (m) => (m === 1 ? "Tenha um one-shot na lista." : `Tenha ${fmt(m)} one-shots na lista.`),
+    (e) => e.oneShots,
+  ).map((c, i) => ({ ...c, xp: [10, 25][i] })),
+  meta("manga", "manga-longa-200", "Saga sem fim", "Complete um mangá com mais de 200 capítulos.", "viral", 100, 1, (e) => (e.mangaLonga ? 1 : 0)),
+  // Só de light novel
+  ...degraus(
+    "novel",
+    "novel-capitulos",
+    "biblioteca-cheia",
+    [
+      { meta: 50, nome: "Primeiros volumes", emblema: "📜" },
+      { meta: 100, nome: "Leitor de cabeceira", emblema: "📜" },
+      { meta: 500, nome: "Noites em claro", emblema: "📜" },
+      { meta: 1000, nome: "Mil capítulos de novel", emblema: "📜" },
+      { meta: 2500, nome: "Sábio das web novels", emblema: "📜" },
+    ],
+    (m) => `Marque ${fmt(m)} capítulos de light novel lidos.`,
+    (e) => e.capitulosNovel,
+  ),
+  meta("novel", "novel-longa-500", "Épico sem fim", "Complete uma light novel com mais de 500 capítulos.", "viral", 100, 1, (e) => (e.novelLonga ? 1 : 0)),
 ];
 
 /** A próxima conquista da mesma escada (mostrada na janela de detalhes) */

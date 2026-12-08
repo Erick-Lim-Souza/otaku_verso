@@ -2,7 +2,7 @@
 // As tabelas novas do SQL 006 (conquistas recebidas, favoritos, comentários, amizades) são lidas
 // com try/catch: se o SQL ainda não rodou, contam como 0 e o resto do site continua funcionando.
 import { bancoConfigurado, prisma } from "./db";
-import { avaliarConquistas, ESTATISTICAS_VAZIAS, type Estatisticas } from "./conquistas";
+import { avaliarConquistas, ESTATISTICAS_VAZIAS, NUMEROS_TIPO_VAZIOS, type Estatisticas, type NumerosDoTipo } from "./conquistas";
 import { calcularXp, type TipoLista } from "./lista";
 import { ehAvatarDoSite } from "./avatares"; // Fase 2 (08/12/2026)
 import { classificacao, minhaPosicao } from "./comunidade-servidor";
@@ -95,7 +95,42 @@ export async function dadosDeConquistas(userId: string): Promise<DadosConquistas
   let capitulosNovel = 0;
   let emAndamento = 0;
   const notasUsadas = new Set<number>();
+  // 200 conquistas (08/12/2026): números por tipo e formatos de anime
+  const tipos: Record<TipoLista, NumerosDoTipo> = { ANIME: { ...NUMEROS_TIPO_VAZIOS }, MANGA: { ...NUMEROS_TIPO_VAZIOS }, NOVEL: { ...NUMEROS_TIPO_VAZIOS } };
+  let tvCompletos = 0;
+  let filmesCompletos = 0;
+  let tvShortCompletos = 0;
+  let onaCompletos = 0;
+  let capitulosManga = 0;
+  let mangaLonga = false;
+  let novelLonga = false;
   for (const i of itens) {
+    const t = tipos[i.tipo as TipoLista];
+    const tamanho = Math.max(i.total ?? 0, i.progresso);
+    if (t) {
+      if (i.status === "COMPLETO") {
+        t.completos++;
+        if (tamanho >= 100) t.longa100 = true;
+      }
+      if (i.nota !== null) {
+        t.comNota++;
+        t.somaNotas += i.nota;
+        if (i.nota === 10) t.notaDez++;
+      }
+      if (i.status === "PLANEJADO") t.planejados++;
+      if (i.status === "ATUAL") t.emAndamento++;
+    }
+    if (i.tipo === "ANIME" && i.status === "COMPLETO") {
+      if (i.formato === "TV") tvCompletos++;
+      if (i.formato === "MOVIE") filmesCompletos++;
+      if (i.formato === "TV_SHORT") tvShortCompletos++;
+      if (i.formato === "ONA") onaCompletos++;
+    }
+    if (i.tipo === "MANGA") {
+      capitulosManga += i.progresso;
+      if (i.status === "COMPLETO" && tamanho > 200) mangaLonga = true;
+    }
+    if (i.tipo === "NOVEL" && i.status === "COMPLETO" && tamanho > 500) novelLonga = true;
     const formato = i.formato ?? "";
     if (i.nota !== null) notasUsadas.add(i.nota);
     if (i.status === "ATUAL") emAndamento++;
@@ -162,6 +197,14 @@ export async function dadosDeConquistas(userId: string): Promise<DadosConquistas
     denunciasAceitas,
     avatarDoSite: ehAvatarDoSite(user?.image),
     posicaoRanking: ranking,
+    tipos,
+    tvCompletos,
+    filmesCompletos,
+    tvShortCompletos,
+    onaCompletos,
+    capitulosManga,
+    mangaLonga,
+    novelLonga,
     conquistasLiberadas: 0, // calculado em avaliarConquistas
   };
   return { estatisticas, resgatadas, xpLista };
