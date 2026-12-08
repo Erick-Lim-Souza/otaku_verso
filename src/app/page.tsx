@@ -42,10 +42,12 @@ const DADOS_SITE = {
 };
 
 export default async function Home() {
+  // Fora do try: ler a sessão deixa a página dinâmica, e o Next precisa ver esse aviso (não pode ser engolido pelo catch)
+  const verAdulto = await verAdultoNaSessao();
   let dados: DadosHome | null = null;
   try {
     // dados = await buscarHome(); // antes de 08/12/2026
-    dados = await buscarHome(await verAdultoNaSessao()); // +18 só para quem pode ver
+    dados = await buscarHome(verAdulto); // +18 só para quem pode ver
   } catch (erro) {
     console.error("Falha ao buscar dados da AniList:", erro);
   }

@@ -33,6 +33,7 @@ model User {
   amizadesRecebidas    Amizade[] @relation("AmizadePara")
   notificacoes         Notificacao[] // 08/12/2026, SQL 007
   preferenciaNotif     NotificacaoPreferencia?
+  inscricoesPush       PushInscricao[] // 08/12/2026, SQL 008
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -245,4 +246,20 @@ model NotificacaoPreferencia {
   updatedAt     DateTime @default(now()) @updatedAt
 
   @@map("notificacao_preferencia")
+}
+
+// Notificações no aparelho (08/12/2026, SQL 008): um aparelho que aceitou receber push.
+// endpoint/p256dh/auth vêm do navegador (PushSubscription). aparelho = descrição curta, ex.: "Android · Chrome".
+model PushInscricao {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  aparelho  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_inscricao")
 }
