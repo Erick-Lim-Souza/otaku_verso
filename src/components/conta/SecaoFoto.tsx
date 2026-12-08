@@ -8,7 +8,8 @@ import { estiloBotao, estiloBotaoSecundario } from "./ui";
 import { CarregandoTela } from "@/components/ui/CarregandoPlaneta";
 import ModalAviso, { type Aviso } from "@/components/ui/ModalAviso";
 import { authClient } from "@/lib/auth-client";
-import { AVATARES, urlDoAvatar } from "@/lib/avatares";
+// import { AVATARES, urlDoAvatar } from "@/lib/avatares"; // antes de 08/12/2026
+import { AVATARES, RACAS_AVATAR, avatarValido, urlDoAvatar } from "@/lib/avatares";
 import { GRUPOS_MOLDURA, MOLDURAS, molduraValida, type GrupoMoldura } from "@/lib/molduras";
 import { escolherAvatar, escolherMoldura } from "@/app/acoes/aparencia";
 
@@ -97,7 +98,8 @@ export default function SecaoFoto({
     iniciar(async () => {
       const r = await escolherAvatar(avatarEscolhido).catch(() => null);
       if (!r || !r.ok) return setAviso({ tipo: "erro", titulo: "Não deu certo", mensagem: r && !r.ok ? r.erro : "Tente de novo em instantes." });
-      setAtual(urlDoAvatar(avatarEscolhido as (typeof AVATARES)[number]["id"]));
+      // setAtual(urlDoAvatar(avatarEscolhido as (typeof AVATARES)[number]["id"])); // antes de 08/12/2026
+      if (avatarValido(avatarEscolhido)) setAtual(urlDoAvatar(avatarEscolhido));
       setAvatarEscolhido(null);
       setAviso({ tipo: "sucesso", titulo: "Avatar atualizado!", mensagem: "Seu novo avatar já aparece no perfil e no menu." });
       router.refresh();
@@ -119,7 +121,8 @@ export default function SecaoFoto({
   }
 
   // Prévia: o avatar que vai ficar (escolhido agora ou o atual) dentro da moldura escolhida
-  const fotoPrevia = avatarEscolhido ? `/avatares/${avatarEscolhido}.svg` : atual;
+  // const fotoPrevia = avatarEscolhido ? `/avatares/${avatarEscolhido}.svg` : atual; // antes de 08/12/2026
+  const fotoPrevia = avatarEscolhido && avatarValido(avatarEscolhido) ? urlDoAvatar(avatarEscolhido) : atual;
 
   return (
     <section className="rounded-2xl border border-borda bg-painel p-6 md:p-7">
@@ -173,25 +176,34 @@ export default function SecaoFoto({
       <div className="mt-8 border-t border-borda pt-6">
         <h3 className="text-sm font-extrabold tracking-[0.06em] text-texto">OU ESCOLHA UM AVATAR DO OTAKUVERSO</h3>
         <p className="mt-1.5 text-sm text-suave">Personagens originais, criados para o site. Ao escolher um, a foto enviada é apagada.</p>
-        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-3">
-          {AVATARES.map((a) => {
-            const marcado = avatarEscolhido === a.id || (!avatarEscolhido && atual === urlDoAvatar(a.id));
-            return (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => setAvatarEscolhido(a.id)}
-                disabled={!bancoPronto}
-                aria-pressed={marcado}
-                className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
-                  marcado ? "border-neon bg-neon/10 text-neon" : "border-borda text-suave"
-                }`}
-              >
-                <Avatar foto={urlDoAvatar(a.id)} tamanho={56} />
-                {a.nome}
-              </button>
-            );
-          })}
+        {/* Antes de 08/12/2026: uma grade só com os 10 avatares SVG (um por raça). Agora: 20 avatares, masculino e feminino lado a lado. */}
+        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3">
+          {RACAS_AVATAR.map((r) => (
+            <div key={r.raca} className="rounded-xl border border-borda p-2">
+              <p className="text-center text-[11px] font-extrabold tracking-[0.06em] text-texto">{r.nome.toUpperCase()}</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {AVATARES.filter((a) => a.raca === r.raca).map((a) => {
+                  const marcado = avatarEscolhido === a.id || (!avatarEscolhido && atual === urlDoAvatar(a.id));
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => setAvatarEscolhido(a.id)}
+                      disabled={!bancoPronto}
+                      aria-pressed={marcado}
+                      aria-label={a.nome}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[11px] font-bold transition hover:border-neon disabled:opacity-50 ${
+                        marcado ? "border-neon bg-neon/10 text-neon" : "border-transparent text-suave"
+                      }`}
+                    >
+                      <Avatar foto={urlDoAvatar(a.id)} tamanho={56} />
+                      {a.versao}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
         {avatarEscolhido && (
           <div className="mt-4 flex flex-wrap gap-3">
