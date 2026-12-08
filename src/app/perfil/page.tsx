@@ -11,7 +11,7 @@ import { XP } from "@/lib/lista";
 import { resumoDaLista, xpDosJogadores } from "@/lib/lista-servidor";
 import BarraNivel from "@/components/jogador/BarraNivel";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
-import Medalha from "@/components/conquistas/Medalha";
+// import Medalha from "@/components/conquistas/Medalha"; // antes da vitrine (08/12/2026)
 import { avaliarConquistas, ESTATISTICAS_VAZIAS, mensagemConvite } from "@/lib/conquistas";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import GradePersonagens from "@/components/comunidade/GradePersonagens";
@@ -19,6 +19,11 @@ import PainelAmigos from "@/components/comunidade/PainelAmigos";
 import { amigosDe, pedidosRecebidos } from "@/lib/amizade-servidor";
 import { favoritosDoJogador } from "@/lib/personagens-servidor";
 import { perfilEhPublico } from "@/lib/jogador-publico";
+import CapaPerfil from "@/components/perfil/CapaPerfil";
+import TopObras from "@/components/perfil/TopObras";
+import VitrineConquistas from "@/components/perfil/VitrineConquistas";
+import { conquistasEmDestaque } from "@/lib/vitrine";
+import { vitrineDe } from "@/lib/vitrine-servidor";
 
 export const metadata: Metadata = { title: "Meu perfil", robots: { index: false, follow: false } };
 
@@ -81,6 +86,9 @@ export default async function Page(props: PageProps<"/perfil">) {
   // Amizades (04/12/2026)
   const [pedidos, amigos] = u ? await Promise.all([pedidosRecebidos(u.id), amigosDe(u.id)]) : [[], []];
   const xpAmigos = await xpDosJogadores(amigos.map((a) => a.id)); // nível no card de Amigos (08/12/2026)
+  // Vitrine (08/12/2026, SQL 009): capa, Top 5 obras e conquistas em destaque
+  const vitrine = u ? await vitrineDe(u.id) : null;
+  const destaques = conquistasEmDestaque(conquistas, vitrine?.fixadas ?? []);
 
   return (
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
@@ -89,7 +97,8 @@ export default async function Page(props: PageProps<"/perfil">) {
 
       {/* Cartão do jogador */}
       <section className="relative overflow-hidden rounded-[20px] border border-borda bg-painel">
-        <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" />
+        {/* antes (08/12/2026): só o brilho verde <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" /> */}
+        <CapaPerfil capa={vitrine?.capa ?? null} posicao={vitrine?.posicaoCapa} />
         <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
           {/* Antes da foto: <span ...>{emblemaDaClasse(p.classe)}</span> (só o emblema) */}
           {/* Antes das molduras: <Avatar foto={p.foto} classe={p.classe} tamanho={112} className="border-2 border-neon shadow-[0_0_30px_rgba(0,255,136,0.25)]" /> */}
@@ -107,9 +116,10 @@ export default async function Page(props: PageProps<"/perfil">) {
               Membro desde {p.desde.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
             </p>
           </div>
+          {/* antes: href="/configuracoes"; desde 08/12/2026 abre a aba Vitrine (capa, Top 5 e conquistas) */}
           <Link
-            href="/configuracoes"
-            className="rounded-xl border border-borda-forte px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon"
+            href="/configuracoes?aba=vitrine"
+            className="rounded-xl border border-borda-forte bg-painel/70 px-5 py-2.5 text-sm font-bold text-texto hover:border-neon hover:text-neon"
           >
             Editar perfil
           </Link>
@@ -135,19 +145,30 @@ export default async function Page(props: PageProps<"/perfil">) {
       </section>
 
       {/* Conquistas (04/12/2026): as últimas liberadas e o link para a página inteira */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-borda bg-painel p-6">
+      {/* antes (08/12/2026): só uma fileira de até 8 medalhas pequenas; agora a vitrine de até 5 em destaque */}
+      <section className="flex flex-col gap-5 rounded-2xl border border-borda bg-painel p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="font-display text-3xl tracking-[0.04em]">
             Conquistas <span className="text-xl text-apagado">{liberadas.length}/{conquistas.length}</span>
           </p>
           {/* Antes das medalhas (08/12/2026): os 8 emojis (c.emblema) separados por espaço */}
-          <p className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={liberadas.length ? `Liberadas: ${liberadas.map((c) => c.nome).join(", ")}` : "Nenhuma liberada ainda"}>
+          {/* <p className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={...}>
             {liberadas.length ? (
               liberadas.slice(0, 8).map((c) => <Medalha key={c.id} icone={c.icone} nivel={c.nivel} tamanho={36} enfeites={false} />)
             ) : (
               <span className="text-sm text-suave">Adicione obras à lista para liberar a primeira.</span>
             )}
-          </p>
+          </p> */}
+          {liberadas.length === 0 ? (
+            <p className="mt-2 text-sm text-suave">Adicione obras à lista para liberar a primeira.</p>
+          ) : (
+            u && (
+              <Link href="/configuracoes?aba=vitrine#conquistas-fixadas" className="mt-1 inline-block text-xs font-bold text-apagado hover:text-neon">
+                {vitrine?.fixadas.length ? "Trocar destaques" : "Escolher quais aparecem aqui"}
+              </Link>
+            )
+          )}
         </div>
         {/* Desde 04/12/2026: destaca quando há XP para receber */}
         {aReceber > 0 ? (
@@ -162,7 +183,26 @@ export default async function Page(props: PageProps<"/perfil">) {
             Ver conquistas →
           </Link>
         )}
+      </div>
+      {destaques.length > 0 && <VitrineConquistas conquistas={destaques} />}
       </section>
+
+      {/* Top 5 obras favoritas (08/12/2026, SQL 009) */}
+      {u && (
+        <section className="rounded-2xl border border-borda bg-painel p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-display text-3xl tracking-[0.04em]">Top 5 obras</p>
+            <Link href="/configuracoes?aba=vitrine#top-obras" className="rounded-xl border border-borda-forte px-4 py-2 text-sm font-bold text-texto transition hover:border-neon hover:text-neon">
+              {vitrine?.obras.length ? "Editar Top 5" : "Montar meu Top 5"}
+            </Link>
+          </div>
+          {vitrine?.obras.length ? (
+            <TopObras obras={vitrine.obras} verAdulto />
+          ) : (
+            <p className="text-sm text-suave">Escolha até 5 obras da sua Minha Lista para quem abrir o seu perfil conhecer o seu gosto.</p>
+          )}
+        </section>
+      )}
 
       {/* Amigos e pedidos de amizade (04/12/2026) */}
       {/* antes: <PainelAmigos pedidos={pedidos} amigos={amigos} /> */}

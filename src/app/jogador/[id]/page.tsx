@@ -19,6 +19,11 @@ import { jogadorPorId, listaPublica, perfilEhPublico } from "@/lib/jogador-publi
 import { COR_STATUS, nomeStatus } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
 import { OG_BASE } from "@/lib/site";
+import CapaPerfil from "@/components/perfil/CapaPerfil";
+import TopObras from "@/components/perfil/TopObras";
+import VitrineConquistas from "@/components/perfil/VitrineConquistas";
+import { conquistasEmDestaque } from "@/lib/vitrine";
+import { vitrineDe } from "@/lib/vitrine-servidor";
 
 // Perfil público de um jogador (04/12/2026). Só abre se o dono ligou "Deixar meu perfil público"
 // em Configurações; o próprio dono sempre vê, com um aviso quando ainda está privado.
@@ -56,18 +61,22 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
 
   // antes: resumoDaLista(id) + avaliarConquistas({ ...resumo }) (16 conquistas só da lista)
   // Favoritos, amigos e o botão de amizade (04/12/2026)
-  const [dados, lista, favoritos, amigos, relacao] = await Promise.all([
+  // antes (08/12/2026): sem a vitrine (capa, Top 5 obras e conquistas em destaque)
+  const verAdulto = podeVerAdulto(sessao?.user);
+  const [dados, lista, favoritos, amigos, relacao, vitrine] = await Promise.all([
     conquistasDoJogador(id),
     // listaPublica(id), // antes de 08/12/2026
-    listaPublica(id, 12, podeVerAdulto(sessao?.user)), // capas +18 só para quem pode ver
+    listaPublica(id, 12, verAdulto), // capas +18 só para quem pode ver
     favoritosDoJogador(id, 18),
     amigosDe(id, { limite: 30, soPublicos: true }),
     sessao && !ehDono ? relacaoCom(sessao.user.id, id) : null,
+    vitrineDe(id),
   ]);
   const resumo = dados.estatisticas;
   const n = nivelDoXp(resumo.xp);
   const conquistas = dados.conquistas;
   const liberadas = conquistas.filter((c) => c.liberada);
+  const destaques = conquistasEmDestaque(conquistas, vitrine.fixadas);
 
   return (
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 py-12 md:px-10">
@@ -82,7 +91,8 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
       )}
 
       <section className="relative overflow-hidden rounded-[20px] border border-borda bg-painel">
-        <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" />
+        {/* antes (08/12/2026): só o brilho verde <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-neon/10 blur-[90px]" /> */}
+        <CapaPerfil capa={vitrine.capa} posicao={vitrine.posicaoCapa} />
         <div className="relative flex flex-wrap items-center gap-6 p-7 md:p-9">
           <Avatar foto={jogador.image} classe={jogador.classe} tamanho={112} moldura={jogador.moldura} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -108,12 +118,26 @@ export default async function Page(props: PageProps<"/jogador/[id]">) {
         <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">
           Conquistas <span className="text-xl text-apagado">{liberadas.length}/{conquistas.length}</span>
         </h2>
+        {/* Em destaque (08/12/2026): as fixadas pelo jogador, ou as 5 que valem mais XP */}
+        {destaques.length > 0 && (
+          <div className="mb-5">
+            <VitrineConquistas conquistas={destaques} />
+          </div>
+        )}
         {liberadas.length > 0 ? (
           <GradeConquistas conquistas={liberadas} />
         ) : (
           <p className="text-sm text-suave">Nenhuma conquista liberada ainda.</p>
         )}
       </section>
+
+      {/* Top 5 obras favoritas (08/12/2026, SQL 009) */}
+      {vitrine.obras.length > 0 && (
+        <section>
+          <h2 className="mb-4 font-display text-[32px] tracking-[0.04em]">Top 5 obras</h2>
+          <TopObras obras={vitrine.obras} verAdulto={verAdulto} />
+        </section>
+      )}
 
       {/* Personagens favoritos e amigos (04/12/2026) */}
       {favoritos.length > 0 && (

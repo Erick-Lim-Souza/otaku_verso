@@ -16,6 +16,8 @@ import { mensagemConvite } from "@/lib/conquistas";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import { nivelDoXp } from "@/lib/jogador";
 import { progressoDasEstatisticas } from "@/lib/molduras";
+import SecaoVitrine from "@/components/perfil/SecaoVitrine";
+import { obrasParaEscolher, vitrineDe } from "@/lib/vitrine-servidor";
 
 export const metadata: Metadata = { title: "Configurações", robots: { index: false, follow: false } };
 
@@ -58,7 +60,10 @@ export default async function Page(props: PageProps<"/configuracoes">) {
   const publico = u && aba === "perfil" ? await perfilEhPublico(u.id) : false;
   // Convite do compartilhar (04/12/2026): nível e conquistas atuais do jogador
   // antes: resumoDaLista + avaliarConquistas({ ...r }) (16 conquistas só da lista)
-  const r = u && aba === "perfil" ? await conquistasDoJogador(u.id) : null;
+  // antes (08/12/2026): const r = u && aba === "perfil" ? await conquistasDoJogador(u.id) : null;
+  const r = u && (aba === "perfil" || aba === "vitrine") ? await conquistasDoJogador(u.id) : null;
+  // Vitrine do perfil (08/12/2026): capa, Top 5 obras e conquistas fixadas
+  const [vitrine, opcoesObras] = u && aba === "vitrine" ? await Promise.all([vitrineDe(u.id), obrasParaEscolher(u.id)]) : [null, []];
   const prefsNotif = u && aba === "notificacoes" ? await preferenciasDe(u.id) : PREFERENCIAS_PADRAO;
   const tituloAba = ABAS_CONFIG.find((a) => a.id === aba)?.rotulo ?? "";
   const mensagem =
@@ -87,7 +92,20 @@ export default async function Page(props: PageProps<"/configuracoes">) {
               />
             </>
           )}
-          {aba === "notificacoes" ? (
+          {/* antes (08/12/2026): só Notificações tinha formulário próprio; agora a Vitrine também */}
+          {aba === "vitrine" ? (
+            <SecaoVitrine
+              bancoPronto={bancoConfigurado && !!u}
+              capa={vitrine?.capa ?? null}
+              obras={vitrine?.obras.map((o) => o.mediaId) ?? []}
+              opcoesObras={opcoesObras.map((o) => ({ mediaId: o.mediaId, tipo: o.tipo, titulo: o.titulo, capa: o.capa }))}
+              fixadas={vitrine?.fixadas ?? []}
+              opcoesConquistas={(r?.conquistas ?? [])
+                .filter((c) => c.liberada)
+                .sort((a, b) => b.xp - a.xp)
+                .map((c) => ({ id: c.id, nome: c.nome, icone: c.icone, nivel: c.nivel }))}
+            />
+          ) : aba === "notificacoes" ? (
             <SecaoNotificacoes inicial={prefsNotif} bancoPronto={bancoConfigurado && !!u} />
           ) : (
             <FormConfiguracoes inicial={inicial} bancoPronto={bancoConfigurado} aba={aba} />

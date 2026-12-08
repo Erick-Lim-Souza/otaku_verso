@@ -34,6 +34,9 @@ model User {
   notificacoes         Notificacao[] // 08/12/2026, SQL 007
   preferenciaNotif     NotificacaoPreferencia?
   inscricoesPush       PushInscricao[] // 08/12/2026, SQL 008
+  capaPerfil           PerfilCapa? // 08/12/2026, SQL 009 (vitrine do perfil)
+  obrasFavoritas       ObraFavorita[]
+  conquistasFixadas    ConquistaFixada[]
 
   // Jogador (cadastro gamificado)
   universo      String?
@@ -262,4 +265,47 @@ model PushInscricao {
 
   @@index([userId])
   @@map("push_inscricao")
+}
+
+// Vitrine do perfil (08/12/2026, SQL 009). Tabelas à parte de "user": se o SQL faltar, só a vitrine some.
+// Capa escolhida (id da lista em src/lib/capas.ts). posicao = background-position (para capas com imagem).
+model PerfilCapa {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  capa      String
+  posicao   String   @default("center")
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("perfil_capa")
+}
+
+// Top 5 obras favoritas: posição 1 a 5, título e capa copiados da Minha Lista ao escolher.
+model ObraFavorita {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  posicao   Int
+  mediaId   Int // id da obra na AniList
+  tipo      String // ANIME, MANGA ou NOVEL
+  titulo    String
+  capa      String
+  formato   String?
+  adulto    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@id([userId, posicao])
+  @@unique([userId, mediaId])
+  @@map("obra_favorita")
+}
+
+// Até 5 conquistas fixadas na vitrine, na ordem escolhida.
+model ConquistaFixada {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ordem       Int
+  conquistaId String // id da lista em src/lib/conquistas.ts
+  createdAt   DateTime @default(now())
+
+  @@id([userId, ordem])
+  @@unique([userId, conquistaId])
+  @@map("conquista_fixada")
 }
