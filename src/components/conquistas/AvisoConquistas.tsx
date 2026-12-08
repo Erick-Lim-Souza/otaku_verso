@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { minhasConquistasPendentes, resgatarConquista, resgatarTodas, type ConquistaPendente } from "@/app/acoes/conquistas";
 import Janela from "@/components/ui/Janela";
+import Medalha from "@/components/conquistas/Medalha";
 import { authClient } from "@/lib/auth-client";
 import { avisarPendentes, CONFERIR_CONQUISTAS, janelaOcupada, marcarJanela } from "@/lib/janelas";
 
@@ -171,9 +172,14 @@ export default function AvisoConquistas() {
             ✦
           </span>
         ))}
-        <span key={atual?.id ?? "muitas"} className="anim-emblema relative grid h-[104px] w-[104px] place-items-center rounded-3xl border-2 border-neon bg-neon/15 text-6xl">
-          {atual ? atual.emblema : "🏆"}
-        </span>
+        {/* Antes das medalhas (08/12/2026): quadrado neon com o emoji (atual.emblema) */}
+        {atual ? (
+          <Medalha key={atual.id} icone={atual.icone} nivel={atual.nivel} tamanho={104} className="anim-emblema" />
+        ) : (
+          <span key="muitas" className="anim-emblema relative grid h-[104px] w-[104px] place-items-center rounded-3xl border-2 border-neon bg-neon/15 text-6xl">
+            🏆
+          </span>
+        )}
         {ganho !== null && ganho > 0 && (
           <span className="anim-xp-subir absolute -top-2 font-display text-4xl tracking-[0.04em] text-neon [text-shadow:0_0_14px_#00ff88]">
             +{ganho} XP
@@ -201,9 +207,11 @@ export default function AvisoConquistas() {
           <h2 id="conquista-titulo" className="font-display text-[40px] leading-none tracking-[0.04em]">
             {muitas.length} conquistas de uma vez!
           </h2>
-          <p className="text-2xl" aria-label={muitas.map((c) => c.nome).join(", ")}>
-            {muitas.slice(0, 10).map((c) => c.emblema).join(" ")}
-            {muitas.length > 10 ? " …" : ""}
+          <p className="flex flex-wrap items-center justify-center gap-1.5" aria-label={muitas.map((c) => c.nome).join(", ")}>
+            {muitas.slice(0, 10).map((c) => (
+              <Medalha key={c.id} icone={c.icone} nivel={c.nivel} tamanho={34} enfeites={false} />
+            ))}
+            {muitas.length > 10 ? <span className="text-2xl"> …</span> : null}
           </p>
           <p className="text-sm leading-relaxed text-texto-2">
             Você mandou bem! Receba tudo agora ou veja uma por uma em{" "}

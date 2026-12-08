@@ -526,3 +526,61 @@ dialog.janela-animada::backdrop { animation: aparecer 0.3s ease-out both; }
   /* As naves (animateMotion do SVG) continuam girando: pedido do Erick em 06/12/2026. */
   .orbita-caixa .orbita-brilho, .orbita-caixa .orbita-estrelas, .orbita-caixa .planeta-flutuar { animation: none !important; }
 }
+
+/* ===========================================================================
+   Medalhas das conquistas (08/12/2026). Componente: src/components/conquistas/Medalha.tsx.
+   O tamanho vem do font-size (1em = largura da medalha), então os enfeites crescem junto.
+   1 Bronze · 2 Prata (faíscas ciano) · 3 Ouro (louros, aura esmeralda) · 4 Diamante (asas, coroa, partículas).
+   =========================================================================== */
+.medalha { position: relative; display: inline-grid; flex-shrink: 0; place-items: center; line-height: 1; }
+.medalha-anel {
+  position: relative; z-index: 1; display: grid; width: 100%; height: 100%; place-items: center;
+  border-radius: 9999px; padding: 0.055em; background: var(--metal);
+  box-shadow: 0 0 0.12em var(--aura), inset 0 0 0.04em rgb(255 255 255 / 0.5);
+}
+.medalha-miolo {
+  display: grid; width: 100%; height: 100%; place-items: center; overflow: hidden; border-radius: 9999px;
+  background: radial-gradient(circle at 50% 40%, #16241d, var(--color-fundo-escuro) 75%);
+}
+.medalha-miolo img { width: 96%; height: 96%; object-fit: contain; }
+.medalha-n1 { --metal: conic-gradient(from 200deg, #7a4a20, #e3a76b, #8a5a2b, #d69a5d, #6b3f1a, #e3a76b, #7a4a20); --aura: rgb(205 127 50 / 0.35); }
+.medalha-n2 { --metal: conic-gradient(from 200deg, #8b949c, #f6f9fb, #9aa4ad, #e6ebef, #7d868e, #f6f9fb, #8b949c); --aura: rgb(56 189 248 / 0.4); }
+.medalha-n3 { --metal: conic-gradient(from 200deg, #a87400, #ffe08a, #b8860b, #f5c542, #8f6200, #ffe08a, #a87400); --aura: rgb(24 224 116 / 0.6); }
+.medalha-n3 .medalha-anel { animation: medalha-aura 2.8s ease-in-out infinite; }
+.medalha-n4 { --metal: conic-gradient(from 0deg, #7fe9ff, #ffffff, #a78bfa, #38bdf8, #e0fbff, #18e074, #7fe9ff); --aura: rgb(127 233 255 / 0.7); }
+.medalha-n4 .medalha-anel { animation: medalha-aura 2.2s ease-in-out infinite; }
+.medalha-n4 .medalha-anel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9999px; background: var(--metal);
+  filter: blur(0.06em); animation: raios-girar 6s linear infinite;
+}
+@keyframes medalha-aura {
+  0%, 100% { box-shadow: 0 0 0.1em var(--aura), inset 0 0 0.04em rgb(255 255 255 / 0.5); }
+  50% { box-shadow: 0 0 0.26em var(--aura), inset 0 0 0.04em rgb(255 255 255 / 0.5); }
+}
+/* Louros (Ouro e Diamante): saem por baixo, dos dois lados */
+.medalha-louros { position: absolute; top: -0.2em; left: -0.2em; z-index: 0; width: 1.4em; height: 1.4em; color: #f5c542; filter: drop-shadow(0 0 0.04em rgb(24 224 116 / 0.8)); }
+.medalha-n4 .medalha-louros { color: #bdf4ff; filter: drop-shadow(0 0 0.04em rgb(56 189 248 / 0.9)); }
+/* Asas (Diamante) */
+.medalha-asas { position: absolute; top: -0.12em; left: -0.42em; z-index: 0; width: 1.84em; height: 1em; color: #dff7ff; filter: drop-shadow(0 0 0.05em #38bdf8); animation: medalha-bater 2.6s ease-in-out infinite; transform-origin: 50% 55%; }
+@keyframes medalha-bater { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.9) translateY(0.02em); } }
+/* Coroa (Diamante) */
+.medalha-coroa { position: absolute; top: -0.24em; left: 50%; z-index: 2; width: 0.42em; height: 0.25em; translate: -50% 0; color: #ffe08a; filter: drop-shadow(0 0 0.04em #ffe08a); }
+/* Faíscas (Prata em ciano; Ouro e Diamante mais fortes) */
+.medalha-faiscas { pointer-events: none; position: absolute; inset: -0.12em; z-index: 2; border-radius: 9999px; }
+.medalha-faiscas::before, .medalha-faiscas::after {
+  content: ""; position: absolute; width: 0.09em; height: 0.09em; border-radius: 9999px;
+  background: #7fe9ff; box-shadow: 0 0 0.06em 0.02em #38bdf8; animation: medalha-faisca 2.4s ease-in-out infinite;
+}
+.medalha-faiscas::before { top: 6%; right: 10%; }
+.medalha-faiscas::after { bottom: 14%; left: 4%; animation-delay: 1.2s; }
+.medalha-n3 .medalha-faiscas::before, .medalha-n3 .medalha-faiscas::after { background: #b9ffd9; box-shadow: 0 0 0.07em 0.03em #18e074; }
+.medalha-n4 .medalha-faiscas::before, .medalha-n4 .medalha-faiscas::after { background: #fff; box-shadow: 0 0 0.08em 0.035em #a78bfa, 0.45em -0.08em 0 -0.01em #7fe9ff, 0.7em -0.6em 0 -0.015em #ffe08a; }
+@keyframes medalha-faisca { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1); } }
+/* Bloqueada */
+.medalha-bloqueada .medalha-anel { background: #2a332e; box-shadow: none; animation: none; }
+.medalha-bloqueada .medalha-anel::before { display: none; }
+.medalha-bloqueada img { filter: grayscale(1) brightness(0.55); opacity: 0.6; }
+.medalha-cadeado { position: absolute; right: -0.04em; bottom: -0.04em; z-index: 3; font-size: max(0.28em, 11px); filter: drop-shadow(0 0 2px #000); }
+@media (prefers-reduced-motion: reduce) {
+  .medalha *, .medalha *::before, .medalha *::after { animation: none !important; }
+}

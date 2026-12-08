@@ -5,6 +5,7 @@
 // porque é ele que fica guardado quando o XP é recebido.
 import { nivelDoXp } from "./jogador";
 import type { TipoLista } from "./lista";
+import type { IconeConquista, NivelMedalha } from "./medalhas"; // medalhas (08/12/2026)
 
 /** Números do jogador usados pelas conquistas (montados em conquistas-servidor.ts). */
 export type Estatisticas = {
@@ -70,11 +71,26 @@ type Conquista = {
   nome: string;
   descricao: string;
   emblema: string;
+  /** Medalha (08/12/2026): arquivo em public/conquistas/<icone>.webp. Mesmo ícone em toda a escada. */
+  icone: IconeConquista;
+  /** Moldura da medalha: 1 Bronze, 2 Prata, 3 Ouro, 4 Diamante */
+  nivel: NivelMedalha;
   /** XP recebido ao apertar "Receber" */
   xp: number;
   /** Quanto o jogador já tem e quanto precisa. Liberada quando atual >= meta. */
   progresso: (e: Estatisticas) => { atual: number; meta: number };
 };
+
+/** Na escada, a moldura sobe em 4 partes: o começo é Bronze e o fim é Diamante. */
+function nivelDoDegrau(i: number, n: number): NivelMedalha {
+  if (n <= 1) return 1;
+  return (Math.min(3, Math.floor((i * 4) / n)) + 1) as NivelMedalha;
+}
+
+/** Conquistas únicas: a moldura vem do XP (até 25 = Bronze, 50 = Prata, 100 ou mais = Ouro). */
+function molduraDoXp(xp: number): NivelMedalha {
+  return xp >= 100 ? 3 : xp >= 50 ? 2 : 1;
+}
 
 /** Recompensa pela dificuldade: o primeiro degrau dá 10 XP e o último 500 XP. */
 const RECOMPENSAS = [10, 25, 50, 100, 250, 500];
@@ -89,6 +105,7 @@ const fmt = (n: number) => n.toLocaleString("pt-BR");
 function degraus(
   grupo: GrupoId,
   prefixo: string,
+  icone: IconeConquista,
   passos: { meta: number; nome: string; emblema: string }[],
   descricao: (meta: number) => string,
   valor: (e: Estatisticas) => number,
@@ -99,6 +116,8 @@ function degraus(
     nome: p.nome,
     descricao: descricao(p.meta),
     emblema: p.emblema,
+    icone,
+    nivel: nivelDoDegrau(i, passos.length),
     xp: xpDoDegrau(i, passos.length),
     progresso: (e) => ({ atual: valor(e), meta: p.meta }),
   }));
@@ -107,8 +126,8 @@ function degraus(
 const plural = (n: number, um: string, varios: string) => (n === 1 ? `${fmt(n)} ${um}` : `${fmt(n)} ${varios}`);
 
 /** Uma conquista de sim ou não (perfil completo, foto...). */
-function unica(grupo: GrupoId, id: string, nome: string, descricao: string, emblema: string, xp: number, feito: (e: Estatisticas) => boolean): Conquista {
-  return { id, grupo, nome, descricao, emblema, xp, progresso: (e) => ({ atual: feito(e) ? 1 : 0, meta: 1 }) };
+function unica(grupo: GrupoId, id: string, nome: string, descricao: string, emblema: string, icone: IconeConquista, xp: number, feito: (e: Estatisticas) => boolean): Conquista {
+  return { id, grupo, nome, descricao, emblema, icone, nivel: molduraDoXp(xp), xp, progresso: (e) => ({ atual: feito(e) ? 1 : 0, meta: 1 }) };
 }
 
 export const CONQUISTAS: Conquista[] = [
@@ -116,6 +135,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "colecionador",
     "obras",
+    "colecionador",
     [
       { meta: 1, nome: "Primeiro passo", emblema: "🌱" },
       { meta: 5, nome: "Prateleira nova", emblema: "📗" },
@@ -135,6 +155,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "maratonista",
     "completas",
+    "maratona",
     [
       { meta: 1, nome: "Missão cumprida", emblema: "✅" },
       { meta: 5, nome: "Pegando o ritmo", emblema: "👟" },
@@ -154,6 +175,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "critico",
     "notas",
+    "critico-sincero",
     [
       { meta: 1, nome: "Primeira opinião", emblema: "⭐" },
       { meta: 5, nome: "Opinião formada", emblema: "💬" },
@@ -171,6 +193,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "formatos",
     "anime",
+    "explorador",
     [
       { meta: 1, nome: "Primeiro episódio", emblema: "📺" },
       { meta: 5, nome: "Fã de animes", emblema: "🍿" },
@@ -187,6 +210,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "formatos",
     "manga",
+    "primeira-leitura",
     [
       { meta: 1, nome: "Primeira página", emblema: "📖" },
       { meta: 5, nome: "Fã de mangás", emblema: "📕" },
@@ -203,6 +227,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "formatos",
     "novel",
+    "noite-em-claro",
     [
       { meta: 1, nome: "Primeiro capítulo", emblema: "📜" },
       { meta: 3, nome: "Curioso das novels", emblema: "🕯️" },
@@ -220,6 +245,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "dedicacao",
     "episodios",
+    "chama-eterna",
     [
       { meta: 10, nome: "Aquecimento", emblema: "▶️" },
       { meta: 50, nome: "Fim de semana inteiro", emblema: "📆" },
@@ -235,6 +261,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "dedicacao",
     "capitulos",
+    "devorador",
     [
       { meta: 10, nome: "Folheando", emblema: "📄" },
       { meta: 100, nome: "Cem capítulos", emblema: "📑" },
@@ -249,6 +276,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "jogador",
     "nivel",
+    "lenda-viva",
     [
       { meta: 2, nome: "Recruta", emblema: "🪖" },
       { meta: 5, nome: "Aventureiro", emblema: "⚔️" },
@@ -265,17 +293,19 @@ export const CONQUISTAS: Conquista[] = [
     (e) => nivelDoXp(e.xp).nivel,
   ),
   // Explorador (10)
-  unica("explorador", "perfil-completo", "Identidade revelada", "Escolha raça, classe e universo no perfil.", "🪪", 25, (e) => e.perfilCompleto),
-  unica("explorador", "foto-perfil", "Rosto conhecido", "Coloque uma foto ou um avatar no perfil.", "📸", 25, (e) => e.temFoto),
-  unica("explorador", "moldura", "Moldura de respeito", "Escolha uma moldura para o avatar.", "🖼️", 25, (e) => e.temMoldura),
-  unica("explorador", "perfil-publico", "Portas abertas", "Deixe o seu perfil público.", "🌐", 25, (e) => e.perfilPublico),
-  unica("explorador", "nota-dez", "Obra-prima", "Dê nota 10 a uma obra.", "💎", 10, (e) => e.notaDez > 0),
+  unica("explorador", "perfil-completo", "Identidade revelada", "Escolha raça, classe e universo no perfil.", "🪪", "perfil-completo", 25, (e) => e.perfilCompleto),
+  unica("explorador", "foto-perfil", "Rosto conhecido", "Coloque uma foto ou um avatar no perfil.", "📸", "selo-ouro", 25, (e) => e.temFoto),
+  unica("explorador", "moldura", "Moldura de respeito", "Escolha uma moldura para o avatar.", "🖼️", "perfeccionista", 25, (e) => e.temMoldura),
+  unica("explorador", "perfil-publico", "Portas abertas", "Deixe o seu perfil público.", "🌐", "embaixador", 25, (e) => e.perfilPublico),
+  unica("explorador", "nota-dez", "Obra-prima", "Dê nota 10 a uma obra.", "💎", "obra-prima", 10, (e) => e.notaDez > 0),
   {
     id: "planejados-10",
     grupo: "explorador",
     nome: "Planos para o futuro",
     descricao: "Tenha 10 obras como Planejado.",
     emblema: "🗺️",
+    icone: "curador",
+    nivel: 1,
     xp: 25,
     progresso: (e) => ({ atual: e.planejados, meta: 10 }),
   },
@@ -285,12 +315,15 @@ export const CONQUISTAS: Conquista[] = [
     nome: "Viajante dos formatos",
     descricao: "Tenha anime, mangá e light novel na lista.",
     emblema: "🧭",
+    icone: "desbravador",
+    nivel: 2,
     xp: 50,
     progresso: (e) => ({ atual: [e.porTipo.ANIME, e.porTipo.MANGA, e.porTipo.NOVEL].filter((n) => n > 0).length, meta: 3 }),
   },
   ...degraus(
     "explorador",
     "conta",
+    "veterano",
     [
       { meta: 30, nome: "Morador", emblema: "🏡" },
       { meta: 180, nome: "Meio ano de aventura", emblema: "🎂" },
@@ -303,6 +336,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "comunidade",
     "favoritos",
+    "popular",
     [
       { meta: 1, nome: "Coração de fã", emblema: "❤️" },
       { meta: 5, nome: "Galeria de favoritos", emblema: "💞" },
@@ -316,6 +350,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "comunidade",
     "estrelas",
+    "avaliador-estrela",
     [
       { meta: 1, nome: "Primeira estrela", emblema: "🌟" },
       { meta: 10, nome: "Constelação", emblema: "✨" },
@@ -326,6 +361,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "comunidade",
     "comentarios",
+    "primeiro-comentario",
     [
       { meta: 1, nome: "Quebrando o gelo", emblema: "💭" },
       { meta: 10, nome: "Boa de papo", emblema: "🗨️" },
@@ -338,6 +374,7 @@ export const CONQUISTAS: Conquista[] = [
   ...degraus(
     "comunidade",
     "amigos",
+    "primeiro-amigo",
     [
       { meta: 1, nome: "Primeira amizade", emblema: "🤝" },
       { meta: 5, nome: "Grupo de aventura", emblema: "👥" },

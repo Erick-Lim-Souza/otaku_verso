@@ -1,4 +1,6 @@
+import Medalha from "@/components/conquistas/Medalha";
 import type { ConquistaAvaliada } from "@/lib/conquistas";
+import { NOMES_NIVEL } from "@/lib/medalhas";
 
 // Cartões das conquistas (04/12/2026): liberadas com brilho neon; as outras com cadeado e progresso.
 // Desde 04/12/2026 (100 conquistas): cada cartão mostra o XP da recompensa. Em /conquistas,
@@ -28,16 +30,12 @@ export default function GradeConquistas({
                   : "border-borda bg-painel"
             }`}
           >
-            <span
-              className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${c.liberada ? "bg-neon/15" : "bg-fundo-escuro grayscale"} ${aReceber ? "anim-emblema" : ""}`}
-              aria-hidden="true"
-            >
-              {c.liberada ? c.emblema : "🔒"}
-            </span>
+            {/* Antes das medalhas (08/12/2026): quadrado com o emoji (c.emblema) ou 🔒 */}
+            <Medalha icone={c.icone} nivel={c.nivel} liberada={c.liberada} tamanho={64} className={`mx-5 my-2 ${aReceber ? "anim-emblema" : ""}`} />
             <div className="min-w-0 flex-1">
               <p className={`font-display text-[22px] leading-tight tracking-[0.03em] ${c.liberada ? "text-neon" : "text-texto"}`}>
                 {c.nome}
-                <span className="sr-only">{c.liberada ? " (liberada)" : " (bloqueada)"}</span>
+                <span className="sr-only">{c.liberada ? ` (liberada, medalha ${NOMES_NIVEL[c.nivel]})` : " (bloqueada)"}</span>
               </p>
               <p className="text-xs text-suave">{c.descricao}</p>
               {!c.liberada && (

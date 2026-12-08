@@ -11,6 +11,7 @@ import { XP } from "@/lib/lista";
 import { resumoDaLista } from "@/lib/lista-servidor";
 import BarraNivel from "@/components/jogador/BarraNivel";
 import BotaoCopiarLink from "@/components/jogador/BotaoCopiarLink";
+import Medalha from "@/components/conquistas/Medalha";
 import { avaliarConquistas, ESTATISTICAS_VAZIAS, mensagemConvite } from "@/lib/conquistas";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
 import GradePersonagens from "@/components/comunidade/GradePersonagens";
@@ -138,8 +139,13 @@ export default async function Page(props: PageProps<"/perfil">) {
           <p className="font-display text-3xl tracking-[0.04em]">
             Conquistas <span className="text-xl text-apagado">{liberadas.length}/{conquistas.length}</span>
           </p>
-          <p className="mt-1 text-2xl" aria-label={liberadas.length ? `Liberadas: ${liberadas.map((c) => c.nome).join(", ")}` : "Nenhuma liberada ainda"}>
-            {liberadas.length ? liberadas.slice(0, 8).map((c) => c.emblema).join(" ") : <span className="text-sm text-suave">Adicione obras à lista para liberar a primeira.</span>}
+          {/* Antes das medalhas (08/12/2026): os 8 emojis (c.emblema) separados por espaço */}
+          <p className="mt-2 flex flex-wrap items-center gap-1.5" aria-label={liberadas.length ? `Liberadas: ${liberadas.map((c) => c.nome).join(", ")}` : "Nenhuma liberada ainda"}>
+            {liberadas.length ? (
+              liberadas.slice(0, 8).map((c) => <Medalha key={c.id} icone={c.icone} nivel={c.nivel} tamanho={36} enfeites={false} />)
+            ) : (
+              <span className="text-sm text-suave">Adicione obras à lista para liberar a primeira.</span>
+            )}
           </p>
         </div>
         {/* Desde 04/12/2026: destaca quando há XP para receber */}

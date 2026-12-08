@@ -6,9 +6,11 @@ import { revalidatePath } from "next/cache";
 import { sessaoAtual } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { conquistasDoJogador } from "@/lib/conquistas-servidor";
+import type { IconeConquista, NivelMedalha } from "@/lib/medalhas";
 import { notificarVarios } from "@/lib/notificacoes-servidor"; // sino (08/12/2026)
 
-export type ConquistaPendente = { id: string; nome: string; descricao: string; emblema: string; xp: number };
+// export type ConquistaPendente = { id: string; nome: string; descricao: string; emblema: string; xp: number }; // antes das medalhas
+export type ConquistaPendente = { id: string; nome: string; descricao: string; emblema: string; icone: IconeConquista; nivel: NivelMedalha; xp: number };
 
 type Resultado = { ok: true; xp: number; xpTotal: number } | { ok: false; erro: string };
 
@@ -27,7 +29,7 @@ export async function minhasConquistasPendentes(): Promise<{ userId: string; pen
   const { conquistas } = await conquistasDoJogador(sessao.user.id);
   const pendentes = conquistas
     .filter((c) => c.liberada && !c.resgatada)
-    .map(({ id, nome, descricao, emblema, xp }) => ({ id, nome, descricao, emblema, xp }));
+    .map(({ id, nome, descricao, emblema, icone, nivel, xp }) => ({ id, nome, descricao, emblema, icone, nivel, xp }));
   // Sino (08/12/2026): um aviso por conquista liberada; a chave impede repetir
   await notificarVarios(
     sessao.user.id,
